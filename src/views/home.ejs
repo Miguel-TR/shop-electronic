@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<%- include('partials/head.ejs',{title:'Inicio'}) %>
+<%- include('partials/head.ejs',{title: title || 'Inicio'}) %>
 
 <body>
     <!-- HEADER -->
     <% if(user){ %>
         <%- include('partials/headerUser.ejs',{user}) %>
-
     <% }else{ %>
         <%- include('partials/header.ejs') %>
     <% } %>
@@ -19,25 +18,37 @@
                 <img title="Promocion 2024" src="/img/portada1.webp" alt="Promocion gaming mode">
                 <div class="boton-der">
                     <i class="fas fa-forward"></i>
-                </div>            
+                </div>
         </section>
         <section class="section-novedades">
             <h2>NOVEDADES</h2>
+            <% if (!products.length) { %>
+                <p>No se encontraron productos.</p>
+            <% } %>
             <div class="campo-novedades">
-                <% products.map((product) =>{ %>
+                <% products.forEach((product) =>{ %>
+                <% const finalPrice = Math.round(Number(product.price) * (1 - (Number(product.discount) || 0) / 100)); %>
                 <article class="campo-articulo">
                     <a href="/products/detail/<%= product.id %>">
-                        <img src= "/img/<%= product.image %>" alt="<%= product.title %>">
+                        <img src="/img/<%= product.image %>" alt="<%= product.title %>">
                         <div class="campo-articulo-info">
-                            <p>$<%= product.price %></p>
+                            <% if (Number(product.discount) > 0) { %>
+                                <p class="precio-tachado">$<%= formatPrice(product.price) %></p>
+                                <p>$<%= formatPrice(finalPrice) %> <small>(-<%= product.discount %>%)</small></p>
+                            <% } else { %>
+                                <p>$<%= formatPrice(product.price) %></p>
+                            <% } %>
                             <h4><%= product.title %></h4>
                         </div>
-                        <div class="campo-articulo-boton">
-                            <form action="#">
-                                <button class="boton-agregar">Agregar al carrito</button>
-                            </form>
-                        </div>
                     </a>
+                    <% if (user && Number(user.rol) === 2) { %>
+                    <div class="campo-articulo-boton">
+                        <form action="/carrito/<%= product.id %>" method="POST">
+                            <input type="hidden" name="quantity" value="1">
+                            <button class="boton-agregar" type="submit">Agregar al carrito</button>
+                        </form>
+                    </div>
+                    <% } %>
                 </article>
                 <% }) %>
             </div>

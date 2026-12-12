@@ -11,6 +11,16 @@ const inputsValues = [
     check('email')
         .notEmpty().withMessage('Debes ingresar tu email')
         .isEmail().withMessage('Debes ingresar un correo electrónico válido')
+        .custom(async (email, { req }) => {
+            if (req.session && req.session.userLogin && req.session.userLogin.email === email) {
+                return true;
+            }
+            const existing = await db.User.findOne({ where: { email } });
+            if (existing) {
+                throw new Error('Este correo electrónico ya está registrado');
+            }
+            return true;
+        })
         .custom(async (email) => {
             const user = await db.User.findOne({ where: { email } });
             if (user) {

@@ -1,72 +1,61 @@
 // ************ Require's ************
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
-const methodOverride = require('method-override'); // Pasar poder usar los métodos PUT y DELETE
+const methodOverride = require('method-override');
 const session = require('express-session');
 const cookieParser = require('cookie-parser');
+const cors = require('cors');
 
-
-
-//const homeRoute = require('./routes/homeRoutes');
-const aboutRoute = require('./routes/aboutRoutes');
-const loginRoute = require('./routes/loginRoutes');
-const productCartRoute = require('./routes/productCartRoutes');
+const homeRouter = require('./routes/homeRoutes');
 const productRoute = require('./routes/productRoutes');
+const productCartRoute = require('./routes/productCartRoutes');
+const aboutRoute = require('./routes/aboutRoutes');
 const userRoute = require('./routes/userRoutes');
 const contactRoute = require('./routes/contactRoutes');
-const rutsPurchase = require('./routes/purchase')
-
+const purchaseRoute = require('./routes/purchase');
+const purchaseRoutesAPI = require('./routes/api/purchaseRoutes');
 const productRoutesAPIs = require('./routes/api/productRoutes');
 const userRoutesAPIs = require('./routes/api/userRoutes');
+const sessionUser = require('./middlewares/sessionUser');
 
-// ************ express() - (don't touch) ************
+// ************ express() ************
 const app = express();
-const PORT = 3030;
-const cors = require('cors')
-app.use(cors())
-// ************ Middlewares - (don't touch) ************
-app.use(express.static(path.join(__dirname, '../public')));  // Necesario para los archivos estáticos en el folder /public
-app.use(express.urlencoded({ extended: false }));//nos permite trabajar con formularios con metodo post
-app.use(express.json());//nos permite trabajar con formularios con meotodo post
-app.use(methodOverride('_method')); // Pasar poder pisar el method="POST" en el formulario por PUT y DELETE
-app.use(session({ secret: 'grupo-09' }));
+const PORT = process.env.PORT || 3030;
+
+app.use(cors());
+app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
+app.use(methodOverride('_method'));
 app.use(cookieParser());
-// ACCESO A LOS ARCHIVOS DE LA CARPETA public 
-//const publicPath = path.resolve(__dirname, './public');
-//app.use(express.static(publicPath));
+app.use(session({
+    secret: process.env.SESSION_SECRET || 'secret',
+    resave: false,
+    saveUninitialized: false
+}));
+app.use(sessionUser);
 
-// TEMPLATE ENGINE (MOTOR DE PLANTILLAS)
+// TEMPLATE ENGINE
 app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, '/views'));
-
-// ARCHIVOS STATIC
-app.use(express.static('public'))
 app.set('views', path.join(__dirname, './views'));
-
-// ************ Route System require and use() ************
-const homeRouter = require('./routes/homeRoutes'); // Rutas main
 
 // ROUTES
 app.use('/', homeRouter);
 app.use('/products', productRoute);
-// app.use('/', loginRoute); rutas incluidas en userRoute
 app.use('/', productCartRoute);
 app.use('/', aboutRoute);
-app.use('/', userRoute)
+app.use('/', userRoute);
 app.use('/', contactRoute);
-app.use('/carrito', rutsPurchase);
-// Routes APIs
+app.use('/carrito', purchaseRoute);
 app.use('/api/products', productRoutesAPIs);
 app.use('/api/users', userRoutesAPIs);
+app.use('/api/purchases', purchaseRoutesAPI);
 
+app.use((req, res) => {
+    res.status(404).send('Pagina no encontrada');
+});
 
 app.listen(PORT, () => {
-  console.log(`Servidor escuchando en el puerto ${PORT}`);
-})
-
-// conexion con la base de datos 
-app.use(session({
-  secret: 'secret',
-  resave: false, // Agrega esta línea
-  saveUninitialized: false, // Agrega esta línea
-}));
+    console.log(`Servidor escuchando en el puerto ${PORT}`);
+});

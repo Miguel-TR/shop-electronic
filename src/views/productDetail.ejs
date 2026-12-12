@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<%- include('partials/head.ejs',{title:'Detalle del producto'}) %>
+<%- include('partials/head.ejs',{title: products.title}) %>
 
 <body>
     <!-- HEADER -->
@@ -15,7 +15,12 @@
         <section class="section-detalle">
             <div class="campo-detalle">
                 <h1><%= products.title %></h1>
-                <h2>$<%= products.price %></h2>
+                <% if (Number(products.discount) > 0) { %>
+                    <h2 class="precio-tachado">$<%= formatPrice(products.price) %></h2>
+                    <h2>$<%= formatPrice(finalPrice) %> <small>(-<%= products.discount %>%)</small></h2>
+                <% } else { %>
+                    <h2>$<%= formatPrice(products.price) %></h2>
+                <% } %>
                 <div class="condiciones-de-compra-true">
                     <i class="fas fa-shield-alt"></i>
                     <H3>Garantia <%= products.warranty %> meses</H3>
@@ -23,7 +28,7 @@
                 <% if (products.stock > 0) { %>
                 <div class="condiciones-de-compra-true">
                     <i class="fas fa-check-square"></i>
-                    <h3>Stock disponible</h3>
+                    <h3>Stock disponible: <%= products.stock %></h3>
                 </div>
                 <% } else { %>
                 <div class="condiciones-de-compra-false">
@@ -31,20 +36,8 @@
                     <h3>Sin stock</h3>
                 </div>
                 <% } %>
-
-                <!-- <% if (products.shipping) { %>
-                <div class="condiciones-de-compra-true">
-                    <i class="fas fa-truck"></i>
-                    <h3>Envio</h3>
-                </div>
-                <% } else { %>
-                    <div class="condiciones-de-compra-false">
-                        <i class="fas fa-truck"></i>
-                        <h3>Sin envio</h3>
-                    </div>                
-                <% } %> -->
                 <div>
-                    <% if(user.rol == 1) { %>
+                    <% if(user && Number(user.rol) === 1) { %>
                     <div class="div-admin">
                         <a href="/products/edit/<%=products.id%>" class="action-button-edit">EDITAR PRODUCTO</a>
                         <form action="/products/delete/<%=products.id%>?_method=DELETE" method="POST" style="display: inline-flex">
@@ -52,26 +45,32 @@
                         </form>
                     </div>
                     <% } %>
-                    <form action="/" class="form-cantidad">
-                        <!-- <input type="text" placeholder="1"> -->
+                    <% if(user && Number(user.rol) === 2 && products.stock > 0) { %>
+                    <form action="/carrito/<%= products.id %>" method="POST" class="form-cantidad">
+                        <input type="number" name="quantity" value="1" min="1" max="<%= products.stock %>">
+                        <input type="hidden" name="redirect" value="detail">
                         <button>Agregar al carrito</button>
                     </form>
+                    <% } else if (!user) { %>
+                        <a href="/login" class="boton-agregar">Inicia sesion para comprar</a>
+                    <% } %>
                 </div>
             </div>
             <div class="campo-imagenes">
                 <div class="campo-imagen-grande">
                     <img src="/img/<%= products.image %>" alt="<%= products.title %>">
-                
+                </div>
+            </div>
         </section>
         <section class="section-caracteristicas">
             <h3>ESPECIFICACIONES</h3>
             <p><%= products.specifications %></p>
+            <p><strong>Marca:</strong> <%= products.brands ? products.brands.name : '' %></p>
+            <p><strong>Categoria:</strong> <%= products.categories ? products.categories.name : '' %></p>
         </section>
     </main>
 
     <!-- FOOTER -->
     <%- include('partials/footer.ejs') %>
-    
 </body>
-
 </html>

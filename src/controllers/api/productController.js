@@ -1,84 +1,59 @@
 const db = require('../../database/models');
-const op = db.Sequelize.Op;
 
 module.exports = {
-    list: (req, res) => {
-        db.Product
-            .findAll()
-            .then(products => {
-                db.Category
-                    .findAll()
-                    .then(categories => {
-                        let countByCategory = {};
-                        let productsList = [];
-                        for (let i = 0; i < categories.length; i++) {
-                            let countProducts = 0;
-                            for (let j = 0; j < products.length; j++) {
-                                if (categories[i].id == products[j].id_category) {
-                                    countProducts++;
-                                }
-                            }
-                            countByCategory[categories[i].name] = countProducts;
-                        }
-                        for (let i = 0; i < products.length; i++) {
-                            let categoriesList = [];
-                            for (let j = 0; j < categories.length; j++) {
-                                if (categories[j].id == products[i].id_category) {
-                                    categoriesList.push(categories[j].name);
-                                }
-                            }
+    list: async (req, res) => {
+        try {
+            const products = await db.Product.findAll({ include: ['categories', 'brands'] });
+            const categories = await db.Category.findAll();
 
-                            productsList.push({
-                                "id": products[i].id,
-                                "name": products[i].title,
-                                "description": products[i].description,
-                                "categories": categoriesList,
-                                "detail": `/products/detail/${products[i].id}`
-                            });
+            const countByCategory = categories.reduce((acc, c) => {
+                acc[c.name] = products.filter(p => p.id_category === c.id).length;
+                return acc;
+            }, {});
 
-                        }
+            const productsList = products.map(p => ({
+                id: p.id,
+                name: p.title,
+                description: p.description,
+                categories: p.categories ? [p.categories.name] : [],
+                detail: `/products/detail/${p.id}`
+            }));
 
-                        return res.status(200).json({
-                            count: products.length,
-                            countByCategory: countByCategory,
-                            products: productsList,
-                            status: 200
-                        })
-                    })
-            })
+            res.json({
+                count: products.length,
+                countByCategory,
+                products: productsList,
+                status: 200
+            });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: 'Error al obtener los productos' });
+        }
     },
 
-    detail: (req, res) => {
-        db.Product
-            .findByPk(req.params.id)
-            .then(product => {
-                db.Category
-                    .findAll()
-                    .then(categories => {
-                        let categoriesList = [];
-                        for (let j = 0; j < categories.length; j++) {
-                            if (categories[j].id == product.id_category) {
-                                categoriesList.push(categories[j].name);
-                            }
-                        }
-                        return res.status(200).json({
-                            "id": product.id,
-                            "name": product.title,
-                            "description": product.description,
-                            "price": product.price,
-                            "discount": product.discount,
-                            "warranty": product.warranty,
-                            "stock": product.stock,
-                            "specifications": product.specifications,
-                            "brand": product.brand,
-                            "categories": categoriesList,
-                            "image": `/img/${product.image}`,
-                            status: 200
-                        })
-                    })
-            })
+    detail: async (req, res) => {
+        try {
+            const product = await db.Product.findByPk(req.params.id, { include: ['categories', 'brands'] });
+            if (!product) {
+                return res.status(404).json({ error: 'Producto no encontrado' });
+            }
+            res.json({
+                id: product.id,
+                name: product.title,
+                description: product.description,
+                price: Number(product.price),
+                discount: product.discount,
+                warranty: product.warranty,
+                stock: product.stock,
+                specifications: product.specifications,
+                brand: product.brands ? product.brands.name : null,
+                categories: product.categories ? [product.categories.name] : [],
+                image: `/img/${product.image}`,
+                status: 200
+            });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ error: 'Error al obtener el producto' });
+        }
     }
-
-
-}
-
+};

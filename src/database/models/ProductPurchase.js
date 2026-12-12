@@ -30,8 +30,7 @@ module.exports = (sequelize, dataTypes) => {
         tableName: 'product_purchase',
         timestamps: true,
         createdAt: 'created_at',
-        updatedAt: 'updated_at',
-        deletedAt: false
+        updatedAt: 'updated_at'
     };
 
     const ProductPurchase = sequelize.define(alias, cols, config);

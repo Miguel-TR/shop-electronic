@@ -15,27 +15,30 @@
     <main class="main-crear-producto">
     
     <section class="container">
-      <form id="" action="" method="POST" class="form-register form-create-product">
+      <form id="" action="/products/create" method="POST" enctype="multipart/form-data" class="form-register form-create-product">
         <fieldset>
           <legend class="title-form">
             CREAR PRODUCTO
           </legend>
           <section class="errors-create-product">
-            <ul></ul>
+            <ul>
+              <% if (locals.errors) { Object.values(errors).forEach(e => { %><li><%= e.msg %></li><% }) } %>
+            </ul>
           </section>
           <div class="campo-info">
-            <input name="title" type="text" class="name" >
+            <input name="title" type="text" class="name" value="<%= (locals.old && old.title) ? old.title : '' %>" >
             <label class="label-form" for="title">Ingresa el nombre del producto
             </label>
           </div>
           <div class="campo-info campo-info-descripcion">
             <label class="label-form" for="description">Descripción del producto</label>
-            <textarea name="description" class="label-form description" rows="3"></textarea>
+            <textarea name="description" class="label-form description" rows="3"><%= (locals.old && old.description) ? old.description : '' %></textarea>
           </div>
           <div class="campo-info">
             <label class="label-selector" for="brand">Marca del producto</label>
             <select name="brand" id="brand" class="brand">
               <option value="">SELECCIONE LA MARCA</option>
+              <% if (locals.old && old.brand) { %><option value="<%= old.brand %>" selected><%= old.brand %></option><% } %>
               <option value="1">SAMSUNG</option>
               <option value="2">LG</option>
               <option value="3">HYPERX</option>
@@ -53,20 +56,20 @@
             </select>
           </div>
           <div class="campo-info">
-            <input name="warranty" type="text" class="warranty" >
+            <input name="warranty" type="text" class="warranty" value="<%= (locals.old && old.warranty) ? old.warranty : '' %>" >
             <label class="label-form" for="warranty">Ingresa la garantia
             </label>
           </div>
           <div class="campo-info">
-            <input name="price" type="text" class="price" >
+            <input name="price" type="text" class="price" value="<%= (locals.old && old.price) ? old.price : '' %>" >
             <label class="label-form" for="price">Ingresa el precio</label>
           </div>
           <div class="campo-info">
-            <input name="discount" type="text" class="discount" >
+            <input name="discount" type="text" class="discount" value="<%= (locals.old && old.discount) ? old.discount : '' %>" >
             <label class="label-form" for="discount">Ingresa el descuento</label>
           </div>
           <div class="campo-info">
-            <input name="stock" type="text" class="stock" >
+            <input name="stock" type="text" class="stock" value="<%= (locals.old && old.stock) ? old.stock : '' %>" >
             <label class="label-form" for="stock">Ingresa el stock</label>
           </div>
           
@@ -74,6 +77,7 @@
             <label class="label-selector" for="category">Categoría del producto</label>
             <select name="category" id="category" class="category">
               <option value="">SELECCIONE LA CATEGORÍA</option>
+              <% if (locals.old && old.category) { %><option value="<%= old.category %>" selected><%= old.category %></option><% } %>
               <option value="1">PC DESKTOP</option>
               <option value="2">PC PORTATIL</option>
               <option value="3">CONSOLA</option>
@@ -82,12 +86,12 @@
           </div>
           <div class="campo-info">
             <label for="image" class="label-image">Subir Imagen</label>
-            <input name="image" class="input-image" type="file">
+            <input name="img" class="input-image" type="file">
   
           </div>
           <div class="campo-info campo-info-specifications">
             <label class="label-form" for="specifications">Especificaciones</label>
-            <textarea name="specifications" class="label-form specifications" rows="3" value=""></textarea>
+            <textarea name="specifications" class="label-form specifications" rows="3"><%= (locals.old && old.specifications) ? old.specifications : '' %></textarea>
           </div>
   
           <div class="campo-info">

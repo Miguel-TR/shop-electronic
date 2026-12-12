@@ -13,28 +13,28 @@
         <legend class="title-form" > CREAR CUENTA </legend>
         <p>Compra más rápido y lleva el control de tus pedidos, ¡en un solo lugar!</p>
         <div class="campo-info">
-          <input type="text" name="nombre" value="<%= ( locals.old && old.nombre ) ? old.nombre : '' %>" />
+          <input type="text" name="nombre" value="<%= ( old .nombre ) ? old.nombre : '' %>" />
           <label class="label-form" for="nombre">Ingresa tu nombre</label>
           <% if( locals.errors && errors.nombre ){ %>
             <p class="message-error"> <%= errors.nombre.msg %>!! </p>
           <% } %>
         </div>
         <div class="campo-info">
-          <input type="text" name="apellido" value="<%= ( locals.old && old.apellido ) ? old.apellido : '' %>"/>
+          <input type="text" name="apellido" value="<%= ( old .apellido ) ? old.apellido : '' %>"/>
           <label class="label-form" for="apellido">Ingresa tu apellido</label>
           <% if( locals.errors && errors.apellido ){ %>
             <p class="message-error"> <%= errors.apellido.msg %>!! </p>
           <% } %>
         </div>
         <div class="campo-info">
-          <input type="text" name="email" value="<%= ( locals.old && old.email ) ? old.email : ''  %>"/>
+          <input type="text" name="email" value="<%= ( old .email ) ? old.email : ''  %>"/>
           <label class="label-form" for="email">Ingresa tu email</label>
           <% if( locals.errors && errors.email ){ %>
             <p class="message-error"> <%= errors.email.msg %>!! </p>
           <% } %>
         </div>
         <div class="campo-info">
-          <input type="number" name="telefono" value="<%= ( locals.old && old.telefono ) ? old.telefono : ''  %>"/>
+          <input type="number" name="telefono" value="<%= ( old .telefono ) ? old.telefono : ''  %>"/>
           <label class="label-form" for="telefono">Ingresa tu numero de teléfono</label>
           <% if( locals.errors && errors.telefono ){ %>
             <p class="message-error"> <%= errors.telefono.msg %>!! </p>
@@ -48,7 +48,7 @@
           <input name="img" class="input-image" type="file" id="">
         </div>
         <div class="campo-info">
-          <input type="password" name="password" value="<%= ( locals.old && old.password ) ? old.password : ''  %>"/>
+          <input type="password" name="password" value="<%= ( old .password ) ? old.password : ''  %>"/>
           <label class="label-form" for="constraseña">Ingresa tu contraseña</label>
           <% if( locals.errors && errors.password ){ %>
             <p class="message-error"> <%= errors.password.msg %>!! </p>

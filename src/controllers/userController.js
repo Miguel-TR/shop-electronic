@@ -1,62 +1,36 @@
-const path = require('path')
-const fs = require('fs')
-const crypto = require('crypto');
-const usersFilePath = path.join(__dirname, '../models/user.json');
-const users = JSON.parse(fs.readFileSync(usersFilePath, 'utf-8'));
-const productsFilePath = path.join(__dirname, '../models/productData.json');
-const products = JSON.parse(fs.readFileSync(productsFilePath, 'utf-8'));
 const { hashSync, compareSync } = require('bcryptjs');
 const db = require("../database/models");
-const Products = db.Product;
-const sequelize = db.sequelize;
-const { Op } = require("sequelize")
 
 const controller = {
-  // index: (req, res) => {
-  // 	const user = req.session.userLogin;
-  // 	if(user){
-  // 		res.redirect(`/user/${user.email}`);
-  // 	}
-  // 	res.render('home', {products,user});
-
-  // },
   search: (req, res) => {
-    // capturar informacion de queryparams
-    //const busqueda = req.query.keywords;
+    res.redirect(`/products/search?search=${encodeURIComponent(req.query.search || '')}`);
+  },
 
-    //Extrar productos que matcheen con la busqueda
-    //const productBuscado = products.filter((product) => product.name.toLowerCase().includes(busqueda.toLowerCase()));
-    //Vista
-    //res.render('results', { busqueda, productBuscado })
-  },
   renderLogin: (req, res) => {
+    if (req.session.userLogin) {
+      return res.redirect('/');
+    }
     res.render('login', {
-      title: 'Iniciar Sesion'
-    })
+      title: 'Iniciar Sesion',
+      old: {},
+      errors: {}
+    });
   },
+
   createUser: (req, res) => {
+    if (req.session.userLogin) {
+      return res.redirect('/');
+    }
     res.render('register', {
-      title: 'Crear Cuenta'
-    })
+      title: 'Crear Cuenta',
+      old: {},
+      errors: {}
+    });
   },
+
   storeUser: (req, res) => {
     const passHash = hashSync(req.body.password, 10);
-    /*
-        const newUser = {
-          id: crypto.randomUUID(),
-          firstName: req.body.nombre,
-          lastName: req.body.apellido,
-          email: req.body.email,
-          password: passHash,
-          type: "Customer",
-          avatar: req.file?.filename || 'default-image.png'
-        }
-        users.push(newUser)
-        fs.writeFileSync(usersFilePath, JSON.stringify(users, null, 2))
-        */
-    //sequelize
     db.User.create({
-      //id: crypto.randomUUID(),
       firstName: req.body.nombre,
       lastName: req.body.apellido,
       phone: req.body.telefono,
@@ -68,62 +42,33 @@ const controller = {
       .then(() => {
         res.redirect('/login');
       })
-      .catch(error => res.send(error))
-    //sequelize
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al registrar el usuario');
+      });
   },
+
   loginProcess: (req, res) => {
     const { email, password, remember } = req.body;
-    /*const user =  users.find(u=>u.email==email);
-    if(!user){
-      res.send('Error en correo');
-    }
-    const isValid = compareSync( req.body.password, user.password );
-    if(isValid  === true){
-      req.session.userLogin = user;
-    }else{
-      res.send('Error contra')
-    }
-    console.log(remember);
-    if(remember){
-      res.cookie('user',user.email,{maxAge:60000});
-    }
-    
-    res.redirect(`/user/${user.email}`);
-    */
-    db.User.findOne({ where: { email: email } })
+    db.User.findOne({ where: { email } })
       .then(function (user) {
         if (!user) {
-          return res.send('Error en correo');
+          return res.status(401).send('Error en correo');
         }
         const isValid = compareSync(password, user.password_user);
-        if (isValid == true) {
-          req.session.userLogin = user;
-          if (remember) {
-            res.cookie('user', user.email, { maxAge: 60000 });
-          }
-          return res.redirect(`/user/${user.email}`);
-        } else {
-          return res.send('Error contra');
+        if (isValid !== true) {
+          return res.status(401).send('Error contra');
         }
+        req.session.userLogin = user;
+        if (remember) {
+          res.cookie('user', user.email, { maxAge: 7 * 24 * 60 * 60 * 1000 });
+        }
+        return res.redirect(req.session.returnTo || '/');
       })
-
-  },
-
-  renderProfile: (req, res) => {
-    // const email = req.params.email;
-    const { id, firstName, lastName, phone, email, rol, avatar } = req.session.userLogin;
-    const user = { id, firstName, lastName, phone, email, rol, avatar }
-    //res.render('profile',{user});
-    Products
-      .findAll()
-      .then(products => {
-        return res.render('home', {
-          title: 'Products List',
-          products, user
-        });
-      })
-      .catch(error => res.send(error));
-    //res.send(req.session.userLogin)
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al iniciar sesion');
+      });
   },
 
   logOut: (req, res) => {
@@ -138,18 +83,33 @@ const controller = {
     });
   },
 
-  renderEdit: (req, res) => {
-    db.User.findByPk(req.session.userLogin.id)
-      .then(function (user) {
-        res.render("edit-user", { title: 'Editar perfil', user: user });
-      })
+  renderProfile: (req, res) => {
+    res.redirect('/');
   },
 
   renderDetail: (req, res) => {
     db.User.findByPk(req.session.userLogin.id)
       .then(function (user) {
+        if (!user) {
+          return res.status(404).send('Usuario no encontrado');
+        }
         res.render("userDetail", { title: 'Perfil', user: user });
       })
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al cargar el perfil');
+      });
+  },
+
+  renderEdit: (req, res) => {
+    db.User.findByPk(req.session.userLogin.id)
+      .then(function (user) {
+        res.render("edit-user", { title: 'Editar perfil', user: user });
+      })
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al cargar el formulario');
+      });
   },
 
   renderUpdate: (req, res) => {
@@ -167,8 +127,15 @@ const controller = {
         id: req.session.userLogin.id
       }
     })
-      .then(() => res.redirect("/userDetail/"))
-
+      .then(() => db.User.findByPk(req.session.userLogin.id))
+      .then(user => {
+        req.session.userLogin = user;
+        res.redirect("/userDetail/");
+      })
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al actualizar el perfil');
+      });
   },
 
   renderEditPass: (req, res) => {
@@ -176,6 +143,10 @@ const controller = {
       .then(function (user) {
         res.render("edit-user-pass", { title: 'Cambiar contraseña', user: user });
       })
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al cargar el formulario');
+      });
   },
 
   renderUpdatePass: (req, res) => {
@@ -186,42 +157,66 @@ const controller = {
         id: req.session.userLogin.id
       }
     })
-      .then(() => res.redirect("/userDetail/"))
+      .then(() => {
+        req.session.userLogin.password_user = hashSync(req.body.passwordNew, 10);
+        res.redirect("/userDetail/");
+      })
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al cambiar la contraseña');
+      });
   },
 
   renderList: (req, res) => {
-    db.User.findByPk(req.session.userLogin.id)
-      .then(function (user) {
-        db.User.findAll()
-          .then(function (users) {
-            res.render("listUser", { title: 'Usuarios', user: user, users: users });
-          })
+    const currentUser = req.session.userLogin;
+    db.User.findAll({ order: [['id', 'ASC']] })
+      .then(function (users) {
+        res.render("listUser", { title: 'Usuarios', user: currentUser, users: users });
       })
+      .catch(error => {
+        console.error(error);
+        res.status(500).send('Error al cargar los usuarios');
+      });
   },
 
-  renderListUpdateUp: (req, res) => {
-    db.User.increment({
-      rol: 1
-    }, {
-      where: {
-        id: req.params.id
-      }
-    })
-      .then(() => res.redirect("/userList/"))
+  changeRol: (delta) => (req, res) => {
+    const targetId = Number(req.params.id);
+    if (targetId === req.session.userLogin.id) {
+      return res.status(400).send('No podes cambiar tu propio rol');
+    }
+    db.User.findByPk(targetId)
+      .then(user => {
+        if (!user) {
+            res.status(404).send('Usuario no encontrado');
+            return null;
+        }
+        if (Number(user.rol) === 1) {
+            res.status(400).send('No se puede cambiar el rol de un administrador');
+            return null;
+        }
+        const currentRol = Number(user.rol);
+        const newRol = currentRol + delta;
+        if (newRol < 1 || newRol > 3) {
+            res.status(400).send('Rango invalido');
+            return null;
+        }
+        return db.User.update({ rol: String(newRol) }, { where: { id: targetId } }).then(() => true);
+      })
+      .then((updated) => {
+          if (!updated) {
+              return;
+          }
+          res.redirect("/userList/");
+      })
+      .catch(error => {
+          console.error(error);
+          res.status(500).send('Error al cambiar el rango');
+      });
   },
 
-  renderListUpdateDown: (req, res) => {
-    db.User.increment({
-      rol: -1
-    }, {
-      where: {
-        id: req.params.id
-      }
-    })
-      .then(() => res.redirect("/userList/"))
-  }
-}
+};
 
+controller.renderListUpdateUp = controller.changeRol(1);
+controller.renderListUpdateDown = controller.changeRol(-1);
 
 module.exports = controller;
-

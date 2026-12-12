@@ -1,8 +1,12 @@
 const express = require('express');
-const { renderProductCart } = require('../controllers/productCartController');
+const { controller } = require('../controllers/productCartController');
+const guestMiddleware = require('../middlewares/guestMiddleware');
 const router = express.Router();
 
-router.get('/carrito-de-compras', renderProductCart);
-
+router.get('/carrito', guestMiddleware, controller.show);
+router.post('/carrito/:id', guestMiddleware, controller.add);
+router.put('/carrito/:id', guestMiddleware, controller.update);
+router.delete('/carrito/:id', guestMiddleware, controller.remove);
+router.post('/carrito/vaciar', guestMiddleware, controller.clear);
 
 module.exports = router;

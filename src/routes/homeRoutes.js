@@ -1,10 +1,7 @@
 const express = require('express');
 const router = express.Router();
+const productController = require('../controllers/productController');
 
-let productController = require('../controllers/productController');
-const rememberUserMiddleware = require('../middlewares/rememberUserMiddleware');
-
-router.get('/', rememberUserMiddleware, productController.index)
-
+router.get('/', productController.index);
 
 module.exports = router;

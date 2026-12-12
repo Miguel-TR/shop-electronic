@@ -1,8 +1,8 @@
-function guestMiddleware(req,res,next){
-  if(req.session.userLogin){
-    next();
-  }else{
-    res.redirect('/login')
-  }
+function guestMiddleware(req, res, next) {
+    if (req.session.userLogin) {
+        return next();
+    }
+    req.session.returnTo = req.originalUrl;
+    res.redirect('/login');
 }
-module.exports = guestMiddleware
+module.exports = guestMiddleware;

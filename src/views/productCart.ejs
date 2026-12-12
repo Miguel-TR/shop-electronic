@@ -5,99 +5,73 @@
 
 <body>
     <!-- HEADER -->
-    <%- include('partials/header.ejs') %>
+    <% if(user){ %>
+        <%- include('partials/headerUser.ejs',{user}) %>
+    <% }else{ %>
+        <%- include('partials/header.ejs') %>
+    <% } %>
 
     <main>
         <div class="sectionTitle " role="alert">
             <h2>Carrito de compras</h2>
         </div>
-        <a href="/home.html" class="deletePoint"><i class="fa-solid fa-trash"></i>Vaciar carrito</a>
-    
-        <section class="table-box">
-            <form class="woocommerce-cart-form" action="https://jmdistribuidora.com/carrito/" method="post">
-                <table class="shop_table">
-                    <thead>
-                        <tr class="tableTitule" d>
-                            <td>PRODUCTO</td>
-                            <td>PRECIO</td>
-                            <td>CANTIDAD</td>
-                            <td>TOTAL</td>
-                            <td>ELIMINAR</td>
-                        </tr>
-    
-                    <tbody class="boxCarrito">
-                        <tr class="productProfile">
-                            <td>
-                                <h5>Monitor Samsung 22"</h5>
-                            </td>
-                            <td>
-                                <h5>$250.000</h5>
-                            </td>
-                            <td><button type="button">-</button>
-                                <span>2</span>
-                                <button type="button">+</button>
-                            </td>
-                            <td>
-                                <h5>%20</h5>
-                            </td>
-                            <td><button type="button">Elminar</button></td>
-                        </tr>
-                    </tbody>
-    
-                    <tbody class="boxCarrito">
-                        <tr class="productProfile">
-                            <td>
-                                <h5>Mouse Logitech</h5>
-                            </td>
-                            <td>
-                                <h5>$90.000</h5>
-                            </td>
-                            <td><button type="button">-</button>
-                                <span>1</span>
-                                <button type="button">+</button>
-                            </td>
-                            <td>
-                                <h5 class="precio">---</h5>
-                            </td>
-                            <td><button type="button">Elminar</button></td>
-                        </tr>
-                    </tbody>
-    
-                    </thead>
-    
-                </table>
+
+        <% if (typeof comprado !== 'undefined' && comprado) { %>
+            <p class="carrito-mensaje">¡Gracias por tu compra!</p>
+        <% } %>
+
+        <% if (!items.length) { %>
+            <p style="text-align:center">Tu carrito esta vacio. <a href="/">Ver productos</a></p>
+        <% } else { %>
+        <a href="/carrito/vaciar" class="deletePoint" onclick="return confirm('¿Vaciar el carrito?')"><i class="fa-solid fa-trash"></i> Vaciar carrito</a>
+
+        <table class="carrito-tabla">
+            <thead>
+                <tr>
+                    <th>PRODUCTO</th>
+                    <th>PRECIO</th>
+                    <th>CANTIDAD</th>
+                    <th>TOTAL</th>
+                    <th>ELIMINAR</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% items.forEach(item => { %>
+                <tr>
+                    <td>
+                        <a href="/products/detail/<%= item.product.id %>"><img src="/img/<%= item.product.image %>" alt="<%= item.product.title %>"></a>
+                        <%= item.product.title %>
+                    </td>
+                    <td>$<%= formatPrice ? formatPrice(item.price) : item.price %></td>
+                    <td>
+                        <form action="/carrito/<%= item.product.id %>?_method=PUT" method="POST">
+                            <input type="number" name="quantity" value="<%= item.quantity %>" min="1" max="<%= item.product.stock %>">
+                            <button type="submit">Actualizar</button>
+                        </form>
+                    </td>
+                    <td>$<%= formatPrice ? formatPrice(item.subtotal) : item.subtotal %></td>
+                    <td>
+                        <form action="/carrito/<%= item.product.id %>?_method=DELETE" method="POST">
+                            <button type="submit">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                <% }) %>
+            </tbody>
+        </table>
+
+        <section class="carrito-resumen">
+            <h5>Total carrito</h5>
+            <div><span>Subtotal</span><span>$<%= formatPrice ? formatPrice(total) : total %></span></div>
+            <div><span>Envio</span><span>A coordinar</span></div>
+            <hr>
+            <div><h3>Total:</h3><p><strong>$<%= formatPrice ? formatPrice(total) : total %></strong></p></div>
+            <form action="/carrito" method="POST">
+                <button type="submit">Finalizar compra</button>
             </form>
+            <a href="/" class="buttoncarrito">Seguir comprando</a>
         </section>
-    
-        <section class="piePagina">
-            <div class="row">
-                <div class="productSold">
-                    <h5>CUPON</h5>
-                    <p> Ingrese su codigo de cupon si es que tiene uno</p>
-                    <input type="text" placeholder="Codigo de cupon">
-                    <button type="submit" class="buttoncarrito">Enviar Cupon</button>
-                </div>
-    
-                <div class="productSold">
-                    <h5>Total Carrito</h5>
-                    <div>
-                        <h5>Subtotal</h5>
-                        <p>$340.000</p>
-                    </div>
-                    <div>
-                        <h5>Envío:</h5>
-                        <p>$ 5.000</p>
-                    </div>
-                    <hr class="second-hr">
-                    <div>
-                        <h3>Total:</h3>
-                        <p>345.000</p>
-                    </div>
-    
-                    <a href=""><button type="button"> Finalizar compra</button></a>
-                </div>
-            </div>
-        </section>
+        <% } %>
     </main>
 
     <!-- FOOTER -->

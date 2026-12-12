@@ -19,11 +19,10 @@ module.exports = (sequelize, dataTypes) => {
   };
 
   let config = {
-    table: "purchases",
+    tableName: "purchases",
     timestamps: true,
     createdAt: "created_at",
     updatedAt: "updated_at",
-    deletedAt: false,
   };
 
   const Purchase = sequelize.define(alias, cols, config);
@@ -34,7 +33,6 @@ module.exports = (sequelize, dataTypes) => {
       through: models.ProductPurchase,
       foreignKey: "id_purchase",
       otherKey: "id_product",
-      timestamps: false,
     });
     Purchase.belongsTo(models.User, {
       as: "user",
