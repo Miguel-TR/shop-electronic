@@ -99,7 +99,7 @@ const controller = {
 	store: (req, res) => {
 		db.Product.create({
 			title: req.body.title,
-			image: req.file ? req.file.filename : 'default-image.png',
+			image: req.file.filename,
 			description: req.body.description,
 			price: req.body.price,
 			discount: req.body.discount || null,
@@ -198,6 +198,9 @@ const controller = {
 			}
 			res.redirect('/');
 		} catch (error) {
+			if (error.name === 'SequelizeForeignKeyConstraintError') {
+				return res.status(409).send('El producto tiene ventas y no se puede eliminar. Dejalo con stock 0 para que no se venda.');
+			}
 			console.error(error);
 			res.status(500).send('Error al eliminar el producto');
 		}

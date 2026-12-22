@@ -10,7 +10,7 @@ const CONSULTA = `
     ORDER BY p.id`;
 
 const CONSULTA_DETALLE = `
-    SELECT p.id, p.title, p.image, p.description, p.price, p.discount, p.warranty, p.stock, p.specifications,
+    SELECT p.id, p.title, p.image, p.description, p.price, p.discount, p.warranty, p.stock, p.specifications, p.id_brand,
            b.name AS brand, c.id AS \`category.id\`, c.name AS \`category.name\`
     FROM products p
     LEFT JOIN brands b ON b.id = p.id_brand
@@ -55,6 +55,34 @@ function bloquearPorIds(ids, transaction) {
     );
 }
 
+const COLUMNAS = ['title', 'description', 'price', 'discount', 'warranty', 'stock', 'specifications', 'id_brand', 'id_category', 'image'];
+
+async function crearProducto(producto) {
+    const [id] = await sequelize.query(
+        `INSERT INTO products (${COLUMNAS.join(', ')}) VALUES (${listaParametros(COLUMNAS)})`,
+        { bind: COLUMNAS.map((columna) => producto[columna]), type: sequelize.QueryTypes.INSERT }
+    );
+    return id;
+}
+
+function actualizarProducto(id, producto) {
+    const columnas = COLUMNAS.filter((columna) => producto[columna] !== undefined);
+    return sequelize.query(
+        `UPDATE products SET ${columnas.map((columna, i) => `${columna} = $${i + 1}`).join(', ')} WHERE id = $${columnas.length + 1}`,
+        { bind: [...columnas.map((columna) => producto[columna]), id], type: sequelize.QueryTypes.UPDATE }
+    );
+}
+
+const eliminarProducto = (id) => sequelize.query('DELETE FROM products WHERE id = $1', { bind: [id], type: sequelize.QueryTypes.RAW });
+
+function reponerStock(id, cantidad, transaction) {
+    return sequelize.query('UPDATE products SET stock = stock + $1 WHERE id = $2', {
+        bind: [cantidad, id],
+        type: sequelize.QueryTypes.UPDATE,
+        transaction
+    });
+}
+
 function descontarStock(id, cantidad, transaction) {
     return sequelize.query('UPDATE products SET stock = stock - $1 WHERE id = $2', {
         bind: [cantidad, id],
@@ -63,4 +91,7 @@ function descontarStock(id, cantidad, transaction) {
     });
 }
 
-module.exports = { buscarProductos, buscarProducto, buscarPorIds, bloquearPorIds, descontarStock };
+module.exports = {
+    buscarProductos, buscarProducto, buscarPorIds, bloquearPorIds, descontarStock, reponerStock,
+    crearProducto, actualizarProducto, eliminarProducto
+};

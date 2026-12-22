@@ -1,0 +1,30 @@
+.pagina { flex: 1; width: 100%; max-width: 860px; margin: 0 auto; padding: 32px 16px 60px; }
+.cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.cabecera h1 { font-size: 22px; }
+.cabecera select { padding: 10px 12px; border: 1px solid #777; border-radius: 4px; background: #fff; }
+.volver { display: inline-block; margin-bottom: 14px; text-decoration: underline; }
+.fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 16px 0; border-top: 1px solid var(--borde); }
+.fila > div { grid-row: span 2; }
+.fila > :not(div) { justify-self: end; }
+.fila h2 { font-size: 15px; overflow-wrap: anywhere; }
+.fila small { color: var(--suave); overflow-wrap: anywhere; }
+.producto { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; }
+.producto img { width: 64px; height: 64px; padding: 5px; background: var(--foto); object-fit: contain; }
+.etiqueta { padding: 4px 10px; border-radius: 12px; background: #eee; font-size: 12px; font-weight: 700; }
+.etiqueta[data-estado='pendiente'] { background: #fff1c2; }
+.etiqueta[data-estado='preparado'] { background: #d9e8ff; }
+.etiqueta[data-estado='entregado'] { background: #d7f0da; }
+.etiqueta[data-estado='cancelado'] { background: #f8dcda; }
+.total { display: flex; justify-content: space-between; padding: 16px 0; border-top: 1px solid #000; font-size: 18px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.acciones button { flex: 1; min-height: 48px; }
+.pagina .claro { background: #fff; color: #000; }
+.pagina .claro:hover { background: #eee; }
+.aviso { display: grid; justify-items: center; gap: 14px; padding: 60px 20px; text-align: center; }
+.rechazo { margin-bottom: 14px; padding: 14px 16px; border-left: 4px solid #b3261e; background: var(--foto); }
+
+@media (min-width: 700px) {
+    .fila { grid-template-columns: minmax(0, 1fr) auto minmax(110px, auto); }
+    .fila > div { grid-row: auto; }
+    .fila > .producto { grid-column: span 2; }
+}

@@ -17,8 +17,15 @@ export function Encabezado() {
         { href: '/catalogo/', texto: 'Inicio', actual: false },
         ...CATEGORIAS.map(({ id, nombre }) => ({ href: `/catalogo/?categoria=${id}`, texto: nombre, actual: id === categoria })),
         ...(usuario?.esAdmin
-            ? [{ href: '/products/create', texto: 'Crear producto', actual: false }, { href: '/userList/', texto: 'Usuarios', actual: false }]
-            : [{ href: '/about', texto: 'Sobre nosotros', actual: false }, { href: '/contact', texto: 'Contacto', actual: false }])
+            ? [
+                { href: '/catalogo/producto-nuevo', texto: 'Crear producto', actual: false },
+                { href: '/catalogo/compras', texto: 'Pedidos', actual: false },
+                { href: '/catalogo/usuarios', texto: 'Usuarios', actual: false }
+            ]
+            : [
+                ...(usuario ? [{ href: '/catalogo/compras', texto: 'Mis compras', actual: false }] : []),
+                { href: '/about', texto: 'Sobre nosotros', actual: false }, { href: '/contact', texto: 'Contacto', actual: false }
+            ])
     ];
     const lista = (
         <ul>

@@ -38,3 +38,12 @@
 - **Cambia:** cambiar el email ya no anula "Recordarme", porque la cookie dejó de guardarlo.
 - **Al actualizar:** quienes usaban "Recordarme" tienen que ingresar una vez más.
 - **Riesgo:** los intentos se guardan en memoria y se pierden al reiniciar. Detrás de un proxy hay que configurar `trust proxy`; si no, todos los clientes comparten el límite por IP.
+
+## Etapa 4: compras y administración en React
+
+- **Antes de usarla:** ejecutar `db/estados-pedido.sql` una vez. Sin la columna nueva se puede comprar, pero no ver las compras en React.
+- **Se agrega:** `/catalogo/compras`, `/catalogo/usuarios`, `/catalogo/producto-nuevo`, la edición de productos y sus endpoints.
+- **Cambia:** las validaciones de productos son más estrictas, también en EJS. Las fotos aceptan hasta 5 MB y son obligatorias al crear.
+- **No cambia:** `/api/products`, `/api/users` ni `/api/purchases`, que usa el dashboard.
+- **Datos:** las compras anteriores quedan como "pendiente" y hay que actualizarlas a mano.
+- **Riesgo:** si un administrador edita un producto mientras alguien lo compra, el stock guardado puede quedar desactualizado.

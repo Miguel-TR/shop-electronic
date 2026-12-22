@@ -14,6 +14,7 @@ export interface DetalleProducto extends Producto {
     garantia: number | null;
     stock: number;
     marca: string | null;
+    marcaId: number | null;
     categoria: { id: number; nombre: string } | null;
 }
 
@@ -36,6 +37,39 @@ export interface Carrito {
 export interface Compra {
     id: number;
     total: number;
+}
+
+export type EstadoPedido = 'pendiente' | 'preparado' | 'entregado' | 'cancelado';
+
+export interface ResumenCompra extends Compra {
+    fecha: string;
+    estado: EstadoPedido;
+    cantidad: number;
+    cliente?: { nombre: string; email: string; telefono: string };
+}
+
+export interface DetalleCompra extends ResumenCompra {
+    siguientes: EstadoPedido[];
+    productos: Pick<ItemCarrito, 'id' | 'titulo' | 'imagen' | 'cantidad' | 'subtotal'>[];
+}
+
+export type Rol = 'admin' | 'cliente';
+
+export interface Usuario {
+    id: number;
+    nombre: string;
+    email: string;
+    rol: Rol;
+}
+
+export interface Opcion {
+    id: number;
+    nombre: string;
+}
+
+export interface Opciones {
+    marcas: Opcion[];
+    categorias: Opcion[];
 }
 
 export interface Marca {

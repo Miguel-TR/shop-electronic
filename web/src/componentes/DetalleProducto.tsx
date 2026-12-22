@@ -1,6 +1,8 @@
 import { useEffect, type FormEvent } from 'react';
+import { eliminarProducto } from '../administracion';
 import { agregarAlCarrito, cargarDetalle, useDespacho, useSelectorTienda } from '../estado';
 import { CANTIDAD_MAXIMA, formatear } from '../formato';
+import { irA } from '../navegacion';
 import { AvisoCarrito } from './AvisoCarrito';
 import estilos from './DetalleProducto.module.css';
 
@@ -11,6 +13,7 @@ interface Props {
 export function DetalleProducto({ id }: Props) {
     const despachar = useDespacho();
     const { producto, estado, error } = useSelectorTienda((tienda) => tienda.detalle);
+    const { enviando, completada, rechazo } = useSelectorTienda((tienda) => tienda.tareas);
     const procesando = useSelectorTienda((tienda) => tienda.carrito.procesando);
     const esAdmin = useSelectorTienda((tienda) => tienda.sesion.usuario?.esAdmin ?? false);
 
@@ -24,6 +27,12 @@ export function DetalleProducto({ id }: Props) {
             document.title = `${producto.titulo} | BikeJuy`;
         }
     }, [producto]);
+
+    useEffect(() => {
+        if (completada === eliminarProducto.fulfilled.type) {
+            irA('/catalogo/');
+        }
+    }, [completada]);
 
     if (estado === 'error') {
         return (
@@ -47,6 +56,12 @@ export function DetalleProducto({ id }: Props) {
         despachar(agregarAlCarrito({ productoId: producto.id, cantidad }));
     };
 
+    const eliminar = () => {
+        if (window.confirm(`¿Eliminar ${titulo}?`)) {
+            despachar(eliminarProducto(producto.id));
+        }
+    };
+
     return (
         <main className={estilos.detalle}>
             <nav className={estilos.migas} aria-label="Migas de pan">
@@ -68,7 +83,13 @@ export function DetalleProducto({ id }: Props) {
                         {garantia && <li>Garantía de {garantia} meses</li>}
                         <li>{stock > 0 ? `${stock} en stock` : 'Sin stock'}</li>
                     </ul>
-                    {esAdmin && <a className={estilos.editar} href={`/products/edit/${producto.id}`}>Editar</a>}
+                    {esAdmin && (
+                        <div className={estilos.compra}>
+                            <a className={estilos.editar} href={`/catalogo/producto/${producto.id}/editar`}>Editar</a>
+                            <button type="button" disabled={enviando} onClick={eliminar}>Eliminar</button>
+                        </div>
+                    )}
+                    {rechazo && <p role="alert" className={estilos.rechazo}>{rechazo.mensaje}</p>}
                     {!esAdmin && stock > 0 && (
                         <form className={estilos.compra} onSubmit={agregar}>
                             <input type="number" name="cantidad" defaultValue={1} min={1} max={Math.min(stock, CANTIDAD_MAXIMA)} required aria-label="Cantidad" />

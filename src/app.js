@@ -37,7 +37,10 @@ const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('he
 app.use('/api', cors({ origin: DASHBOARD_URL, credentials: true }));
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/catalogo', express.static(path.join(__dirname, '../web/dist')));
-app.get(['/catalogo/producto/:id', '/catalogo/carrito', '/catalogo/login', '/catalogo/registro', '/catalogo/perfil'], (req, res) => {
+app.get([
+    '/catalogo/producto/:id', '/catalogo/producto/:id/editar', '/catalogo/producto-nuevo', '/catalogo/carrito', '/catalogo/login',
+    '/catalogo/registro', '/catalogo/perfil', '/catalogo/compras', '/catalogo/compras/:id', '/catalogo/usuarios'
+], (req, res) => {
     res.sendFile(path.join(__dirname, '../web/dist/index.html'));
 });
 app.use(express.urlencoded({ extended: false }));

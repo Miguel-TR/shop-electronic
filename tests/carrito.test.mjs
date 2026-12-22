@@ -53,7 +53,7 @@ beforeEach(() => {
     productos = [
         {
             id: 1, title: 'Casco', image: 'c.jpg', price: 1000, discount: 50, stock: 3, description: 'Liviano',
-            specifications: null, warranty: 6, brand: 'Giro', category: { id: 1, name: 'Cascos' }
+            specifications: null, warranty: 6, brand: 'Giro', id_brand: 4, category: { id: 1, name: 'Cascos' }
         },
         {
             id: 2, title: 'Luz', image: 'l.jpg', price: 200, discount: null, stock: 1000, description: 'LED',
@@ -71,7 +71,7 @@ describe('GET /api/productos/:id', () => {
         const { body } = await request(app).get('/api/productos/1').expect(200);
         expect(body).toEqual({
             id: 1, titulo: 'Casco', imagen: '/img/c.jpg', precio: 1000, descuento: 50, precioFinal: 500, disponible: true, stock: 3,
-            descripcion: 'Liviano', especificaciones: '', garantia: 6, marca: 'Giro', categoria: { id: 1, nombre: 'Cascos' }
+            descripcion: 'Liviano', especificaciones: '', garantia: 6, marca: 'Giro', marcaId: 4, categoria: { id: 1, nombre: 'Cascos' }
         });
     });
 

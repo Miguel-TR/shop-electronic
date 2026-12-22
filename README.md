@@ -30,7 +30,7 @@ Aqui dejamos de muestra estas referencia de paginas ya que nos permite ver como 
 
 
 ## Desarrollo
-1. Tener MySQL activo con la base `shop_electronic` y copiar `.env.example` como `.env`. Para una base nueva, importar `db/esquema.sql` y después `db/bikejuy.sql`.
+1. Tener MySQL activo con la base `shop_electronic` y copiar `.env.example` como `.env`. Para una base nueva, importar `db/esquema.sql` y después `db/bikejuy.sql`. En una base anterior al 22/12/2026, ejecutar una vez `db/estados-pedido.sql`.
 2. `npm install` y `npm run build`.
 3. `npm run dev`: tienda en http://localhost:3030 y catálogo en React en http://localhost:3030/catalogo/.
 4. `npm run dev:web` (con el paso 3 activo): catálogo con recarga automática en http://localhost:5174/catalogo/.

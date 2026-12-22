@@ -84,7 +84,7 @@ describe('catálogo', () => {
         abrir({ sesion: { usuario: { nombre: 'Ana', esAdmin: true }, cantidadCarrito: 0 } });
         await screen.findByRole('heading', { name: 'Monitor' });
         await waitFor(() => expect(screen.queryByRole('button', { name: /^Comprar/ })).not.toBeInTheDocument());
-        expect(screen.getAllByRole('link', { name: 'Usuarios' })[0]).toHaveAttribute('href', '/userList/');
+        expect(screen.getAllByRole('link', { name: 'Usuarios' })[0]).toHaveAttribute('href', '/catalogo/usuarios');
         expect(screen.queryByRole('link', { name: /Carrito/ })).not.toBeInTheDocument();
     });
 });

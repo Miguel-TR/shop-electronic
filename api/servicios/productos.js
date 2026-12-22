@@ -1,5 +1,9 @@
+const fs = require('fs');
+const path = require('path');
 const datos = require('../data/productos');
 const { precioFinal, leerFiltros, aplicarFiltros, contarMarcas } = require('../../src/services/catalogo');
+const { TITULO_REPETIDO } = require('../../src/middlewares/validationProductRegister');
+const { opcionesProducto } = require('../../src/services/opciones');
 const { ErrorPedido } = require('./pedidos');
 
 function leerConsulta(query) {
@@ -47,8 +51,68 @@ async function obtenerProducto(id) {
         garantia: fila.warranty || null,
         stock: fila.stock || 0,
         marca: fila.brand || null,
+        marcaId: fila.id_brand || null,
         categoria: fila.category?.id ? { id: fila.category.id, nombre: fila.category.name } : null
     };
 }
 
-module.exports = { leerConsulta, listarProductos, obtenerProducto };
+async function obtenerOpciones() {
+    const { marcas, categorias } = await opcionesProducto();
+    const aOpcion = ({ id, name }) => ({ id, nombre: name });
+    return { marcas: marcas.map(aOpcion), categorias: categorias.map(aOpcion) };
+}
+
+const aFila = (formulario, archivo) => ({
+    title: formulario.title,
+    description: formulario.description,
+    price: Number(formulario.price),
+    discount: Number(formulario.discount) || null,
+    warranty: Number(formulario.warranty) || null,
+    stock: Number(formulario.stock),
+    specifications: formulario.specifications,
+    id_brand: Number(formulario.brand),
+    id_category: Number(formulario.category),
+    image: archivo?.filename
+});
+
+// solo borra fotos subidas desde el panel, no las que trae el repositorio
+function borrarFoto({ imagen }) {
+    const nombre = path.basename(imagen);
+    if (/^product-\d+\.\w+$/.test(nombre)) {
+        fs.unlink(path.join(__dirname, '../../public/img', nombre), (error) => error && console.error(error));
+    }
+}
+
+async function guardarProducto(id, formulario, archivo) {
+    const anterior = id && await obtenerProducto(id);
+    try {
+        const fila = aFila(formulario, archivo);
+        if (id) {
+            await datos.actualizarProducto(id, fila);
+            if (archivo) {
+                borrarFoto(anterior);
+            }
+        }
+        return await obtenerProducto(id || await datos.crearProducto(fila));
+    } catch (error) {
+        if (error.name === 'SequelizeUniqueConstraintError') {
+            throw new ErrorPedido(409, TITULO_REPETIDO);
+        }
+        throw error;
+    }
+}
+
+async function eliminarProducto(id) {
+    const producto = await obtenerProducto(id);
+    try {
+        await datos.eliminarProducto(id);
+        borrarFoto(producto);
+    } catch (error) {
+        if (error.name === 'SequelizeForeignKeyConstraintError') {
+            throw new ErrorPedido(409, 'El producto tiene ventas y no se puede eliminar. Dejalo con stock 0 para que no se venda.');
+        }
+        throw error;
+    }
+}
+
+module.exports = { leerConsulta, listarProductos, obtenerProducto, obtenerOpciones, guardarProducto, eliminarProducto };

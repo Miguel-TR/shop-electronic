@@ -83,6 +83,7 @@ CREATE TABLE `purchases` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `total` decimal(10,0) NOT NULL,
+  `estado` enum('pendiente','preparado','entregado','cancelado') NOT NULL DEFAULT 'pendiente',
   `id_user` int(11) NOT NULL,
   PRIMARY KEY (`id`),
   KEY `id_user` (`id_user`),

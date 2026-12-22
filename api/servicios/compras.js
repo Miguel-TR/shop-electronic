@@ -34,4 +34,71 @@ async function comprar(sesion, totalVisto) {
     return compra;
 }
 
-module.exports = { comprar };
+// entregado y cancelado son finales
+const SIGUIENTES = {
+    pendiente: ['preparado', 'cancelado'],
+    preparado: ['entregado', 'cancelado'],
+    entregado: [],
+    cancelado: []
+};
+
+const esAdmin = (usuario) => Number(usuario.rol) === 1;
+const duenio = (usuario) => (esAdmin(usuario) ? null : usuario.id);
+
+function leerEstado(estado) {
+    if (typeof estado !== 'string' || !Object.hasOwn(SIGUIENTES, estado)) {
+        throw new ErrorPedido(400, 'El estado no es valido');
+    }
+    return estado;
+}
+
+const aCompra = (fila, usuario) => ({
+    id: fila.id,
+    fecha: fila.created_at,
+    total: Number(fila.total),
+    estado: fila.estado,
+    cantidad: Number(fila.cantidad),
+    ...(esAdmin(usuario) && { cliente: { nombre: `${fila.firstname} ${fila.lastname}`, email: fila.email, telefono: fila.phone || '' } })
+});
+
+async function listarCompras(usuario, estado) {
+    const filas = await datosCompras.buscarCompras({ usuarioId: duenio(usuario), estado: estado ? leerEstado(estado) : null });
+    return { compras: filas.map((fila) => aCompra(fila, usuario)) };
+}
+
+async function obtenerCompra(usuario, id) {
+    const fila = await datosCompras.buscarCompra(id, duenio(usuario));
+    if (!fila) {
+        throw new ErrorPedido(404, 'Compra no encontrada');
+    }
+    const items = await datosCompras.buscarItems(id);
+    return {
+        ...aCompra(fila, usuario),
+        siguientes: esAdmin(usuario) ? SIGUIENTES[fila.estado] : [],
+        productos: items.map(({ id: productoId, title, image, amount, subtotal }) => ({
+            id: productoId, titulo: title, imagen: `/img/${image}`, cantidad: amount, subtotal: Number(subtotal)
+        }))
+    };
+}
+
+async function cambiarEstado(usuario, id, estado) {
+    leerEstado(estado);
+    await datosCompras.enTransaccion(async (transaccion) => {
+        const compra = await datosCompras.bloquearCompra(id, transaccion);
+        if (!compra) {
+            throw new ErrorPedido(404, 'Compra no encontrada');
+        }
+        if (!SIGUIENTES[compra.estado].includes(estado)) {
+            throw new ErrorPedido(409, `Un pedido ${compra.estado} no puede pasar a ${estado}`);
+        }
+        await datosCompras.guardarEstado(id, estado, transaccion);
+        if (estado === 'cancelado') {
+            for (const item of await datosCompras.buscarItems(id, transaccion)) {
+                await datosProductos.reponerStock(item.id, item.amount, transaccion);
+            }
+        }
+    });
+    return obtenerCompra(usuario, id);
+}
+
+module.exports = { comprar, listarCompras, obtenerCompra, cambiarEstado };

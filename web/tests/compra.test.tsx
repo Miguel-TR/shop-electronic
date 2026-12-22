@@ -12,7 +12,7 @@ vi.mock('../src/navegacion', () => ({ irALogin: vi.fn() }));
 
 const PRODUCTO: Producto = { id: 1, titulo: 'Casco', imagen: '/img/c.jpg', precio: 1000, descuento: 50, precioFinal: 500, disponible: true };
 const DETALLE: DetalleProducto = {
-    ...PRODUCTO, descripcion: 'Liviano', especificaciones: 'Talle M', garantia: 6, stock: 3, marca: 'Giro', categoria: { id: 1, nombre: 'Cascos' }
+    ...PRODUCTO, descripcion: 'Liviano', especificaciones: 'Talle M', garantia: 6, stock: 3, marca: 'Giro', marcaId: 4, categoria: { id: 1, nombre: 'Cascos' }
 };
 const CLIENTE: Sesion = { usuario: { nombre: 'Ana', esAdmin: false }, cantidadCarrito: 0 };
 const VACIO: Carrito = { productos: [], cantidad: 0, total: 0 };
@@ -69,7 +69,7 @@ describe('detalle de producto', () => {
 
     it('el administrador edita en lugar de comprar', async () => {
         abrir('/catalogo/producto/1', { 'GET /api/productos/1': [DETALLE] }, { usuario: { nombre: 'Ana', esAdmin: true }, cantidadCarrito: 0 });
-        expect(await screen.findByRole('link', { name: 'Editar' })).toHaveAttribute('href', '/products/edit/1');
+        expect(await screen.findByRole('link', { name: 'Editar' })).toHaveAttribute('href', '/catalogo/producto/1/editar');
         expect(screen.queryByRole('button', { name: 'Agregar al carrito' })).not.toBeInTheDocument();
     });
 
@@ -120,7 +120,7 @@ describe('carrito', () => {
     it('compra enviando el total visto y muestra la confirmación', async () => {
         const { pedidos, usuario } = abrir('/catalogo/carrito', { 'GET /api/carrito': [conCascos(2)], 'POST /api/compras': [{ id: 7, total: 1000 }, 201] });
         await usuario.click(await screen.findByRole('button', { name: 'Finalizar compra' }));
-        expect(await screen.findByRole('link', { name: 'Ver compra #7' })).toHaveAttribute('href', '/carrito/7');
+        expect(await screen.findByRole('link', { name: 'Ver compra #7' })).toHaveAttribute('href', '/catalogo/compras/7');
         expect(pedidos).toEqual([['POST /api/compras', { total: 1000 }]]);
         expect(screen.queryByRole('button', { name: 'Finalizar compra' })).not.toBeInTheDocument();
     });

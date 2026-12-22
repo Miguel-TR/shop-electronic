@@ -34,7 +34,7 @@ export function Carrito() {
                 {productos.length > 0 && <button type="button" className={estilos.enlace} disabled={procesando} onClick={vaciar}>Vaciar carrito</button>}
             </div>
             {compra && (
-                <p role="status" className={estilos.gracias}>¡Gracias por tu compra! <a href={`/carrito/${compra.id}`}>Ver compra #{compra.id}</a></p>
+                <p role="status" className={estilos.gracias}>¡Gracias por tu compra! <a href={`/catalogo/compras/${compra.id}`}>Ver compra #{compra.id}</a></p>
             )}
             {errorAccion && <p role="alert" className={estilos.error}>{errorAccion}</p>}
             {estado === 'cargando' && productos.length === 0 && <p role="status" className={estilos.aviso}>Cargando carrito…</p>}

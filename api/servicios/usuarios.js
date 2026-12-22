@@ -4,6 +4,7 @@ const { EMAIL_REPETIDO } = require('../../src/middlewares/validateRegister');
 const { ErrorPedido } = require('./pedidos');
 
 const CLIENTE = 2;
+const ROLES = { admin: '1', cliente: '2' };
 // se compara siempre contra un hash para que el tiempo de respuesta no revele si el email existe
 const HASH_SIN_USUARIO = hashSync('sin-usuario', 10);
 
@@ -66,4 +67,27 @@ async function cambiarClave(id, clave) {
     return hash;
 }
 
-module.exports = { aPerfil, verificarCredenciales, registrar, actualizarPerfil, cambiarClave };
+const aUsuario = (usuario) => ({
+    id: usuario.id,
+    nombre: `${usuario.firstName} ${usuario.lastName}`,
+    email: usuario.email,
+    rol: Number(usuario.rol) === 1 ? 'admin' : 'cliente'
+});
+
+const listarUsuarios = async () => ({ usuarios: (await datos.listar()).map(aUsuario) });
+
+async function cambiarRol(propioId, id, rol) {
+    if (typeof rol !== 'string' || !Object.hasOwn(ROLES, rol)) {
+        throw new ErrorPedido(400, 'El rol no es valido');
+    }
+    if (id === propioId) {
+        throw new ErrorPedido(409, 'No podes cambiar tu propio rol');
+    }
+    if (!await datos.buscarPorId(id)) {
+        throw new ErrorPedido(404, 'Usuario no encontrado');
+    }
+    await datos.actualizar(id, { rol: ROLES[rol] });
+    return listarUsuarios();
+}
+
+module.exports = { listarUsuarios, cambiarRol, aPerfil, verificarCredenciales, registrar, actualizarPerfil, cambiarClave };

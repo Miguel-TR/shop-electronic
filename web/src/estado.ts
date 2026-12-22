@@ -1,8 +1,9 @@
 import { configureStore, createAsyncThunk, createSlice, isAnyOf, type PayloadAction } from '@reduxjs/toolkit';
 import { useDispatch, useSelector } from 'react-redux';
-import { ErrorApi, pedir } from './api';
+import { compra, compras, opciones, tareas, usuarios } from './administracion';
+import { pedir } from './api';
 import { escribirParametros, leerParametros } from './filtros';
-import { irALogin } from './navegacion';
+import { enviar, pedirConSesion } from './pedidos';
 import type { Carrito, Compra, DetalleProducto, Estado, Filtros, Ingreso, Perfil, Rechazo, RespuestaCatalogo, Sesion } from './tipos';
 
 export const cargarCatalogo = createAsyncThunk('catalogo/cargar', (filtros: Filtros, { signal }) =>
@@ -13,17 +14,6 @@ export const cargarSesion = createAsyncThunk('sesion/cargar', (_: void, { signal
 
 export const cargarDetalle = createAsyncThunk('detalle/cargar', (id: string, { signal }) =>
     pedir<DetalleProducto>(`/api/productos/${id}`, { signal }));
-
-async function pedirConSesion<T>(...parametros: Parameters<typeof pedir>): Promise<T> {
-    try {
-        return await pedir<T>(...parametros);
-    } catch (error) {
-        if (error instanceof ErrorApi && error.code === '401') {
-            irALogin();
-        }
-        throw error;
-    }
-}
 
 export const cargarCarrito = createAsyncThunk('carrito/cargar', (_: void, { signal }) =>
     pedirConSesion<Carrito>('/api/carrito', { signal }));
@@ -42,16 +32,6 @@ export const vaciarCarrito = createAsyncThunk('carrito/vaciar', () =>
 
 export const comprar = createAsyncThunk('carrito/comprar', (total: number) =>
     pedirConSesion<Compra>('/api/compras', { metodo: 'POST', cuerpo: { total } }));
-
-const enviar = <Respuesta, Dato>(tipo: string, pedido: (dato: Dato) => Promise<Respuesta>) =>
-    createAsyncThunk<Respuesta, Dato, { rejectValue: Rechazo }>(tipo, async (dato, { rejectWithValue }) => {
-        try {
-            return await pedido(dato);
-        } catch (error) {
-            const mensaje = error instanceof Error ? error.message : 'No pudimos conectarnos con la tienda';
-            return rejectWithValue({ mensaje, campos: error instanceof ErrorApi ? error.campos : {} });
-        }
-    });
 
 export const ingresar = enviar('cuenta/ingresar', (cuerpo: Ingreso) => pedir<Sesion>('/api/sesion', { metodo: 'POST', cuerpo }));
 
@@ -266,7 +246,10 @@ const sesion = createSlice({
 export const { filtrosCambiados } = catalogo.actions;
 
 export const crearTienda = () => configureStore({
-    reducer: { catalogo: catalogo.reducer, detalle: detalle.reducer, carrito: carrito.reducer, cuenta: cuenta.reducer, sesion: sesion.reducer }
+    reducer: {
+        catalogo: catalogo.reducer, detalle: detalle.reducer, carrito: carrito.reducer, cuenta: cuenta.reducer, sesion: sesion.reducer,
+        compras, compra, usuarios, opciones, tareas
+    }
 });
 
 type Tienda = ReturnType<typeof crearTienda>;

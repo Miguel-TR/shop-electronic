@@ -63,3 +63,18 @@
 | Contar solo los fallos deja pasar pedidos simultáneos | La clave se verifica después de consultar la base | Ajustar: se cuenta antes de verificar |
 | Al cambiar la clave en EJS, la sesión guardaba otro hash | `renderUpdatePass` llamaba dos veces a `hashSync` | Ajustar: se calcula una vez |
 | "Recordarme" no vencía en el servidor | El plazo solo estaba en el navegador | Ajustar: la cookie firmada incluye el vencimiento |
+
+## 2026-12-22 · Etapa 4: compras y administración
+
+**Hecho:** historial y detalle de compras, estados de pedido, alta, edición y baja de productos, y roles de usuarios en React, con sus endpoints. La base suma la columna `purchases.estado` con `db/estados-pedido.sql`.
+
+**Verificación:** lint y build correctos, y 191 tests aprobados (154 del servidor y 37 de componentes). En una base de prueba se ejecutó el script SQL y se recorrió todo en Chrome, incluida la subida de una foto. Dos cancelaciones simultáneas dieron `200` y `409`, así que el stock se devuelve una sola vez.
+
+| Hallazgo | Evidencia | Veredicto |
+| --- | --- | --- |
+| Solo se podía crear un producto sin foto | `products.image` es única y todos recibían `default-image.png` | Ajustar: la foto es obligatoria al crear |
+| Títulos y descripciones largos o repetidos llegaban a la base | Columnas de 50 y 200 caracteres sin validar | Ajustar: se validan antes |
+| Precio 0 permitía cargar un producto que no se podía comprar | `product_purchase.subtotal` exige más de 0 | Ajustar: el precio final debe ser mayor a 0 |
+| Eliminar un producto vendido daba error 500 | Clave foránea de `product_purchase` | Ajustar: responde `409` con una explicación |
+| Las fotos reemplazadas quedaban en el disco | Apareció al recorrer alta y baja en Chrome | Ajustar: se borran desde la API |
+| Editar un producto pisa el stock si alguien compra mientras tanto | El formulario envía el stock total, no la diferencia | Ajustar: pendiente |

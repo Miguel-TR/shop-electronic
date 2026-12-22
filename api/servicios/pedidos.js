@@ -15,7 +15,7 @@ function validarEntero(valor, { minimo = 1, maximo = ENTERO_MAXIMO, mensaje }) {
     return valor;
 }
 
-const leerId = (texto) => validarEntero(/^\d+$/.test(texto) ? Number(texto) : NaN, { mensaje: 'El producto no es valido' });
+const leerId = (texto, mensaje = 'El producto no es valido') => validarEntero(/^\d+$/.test(texto) ? Number(texto) : NaN, { mensaje });
 
 const leerCantidad = (valor) => validarEntero(valor, {
     maximo: CANTIDAD_MAXIMA, mensaje: `La cantidad debe ser un numero entero entre 1 y ${CANTIDAD_MAXIMA}`
