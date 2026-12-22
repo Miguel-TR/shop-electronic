@@ -1,0 +1,12 @@
+.tarjeta { display: flex; flex-direction: column; }
+.foto { position: relative; display: block; aspect-ratio: 4 / 5; background: var(--foto); overflow: hidden; }
+.foto img { width: 100%; height: 100%; padding: 12px; object-fit: contain; mix-blend-mode: multiply; transition: transform .4s; }
+.foto:hover img { transform: scale(1.05); }
+.etiqueta { position: absolute; left: 10px; bottom: 10px; padding: 3px 8px; border-radius: 6px; background: #fff; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.info { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 10px 0; }
+.info h2 { flex: 1; font-size: 13px; font-weight: 400; overflow-wrap: anywhere; }
+.info s { margin-right: 8px; color: var(--suave); font-size: 13px; }
+.info strong { font-size: 17px; }
+.info .oferta { color: var(--oferta); }
+.agotado { color: var(--suave); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .foto img { transition: none; } }

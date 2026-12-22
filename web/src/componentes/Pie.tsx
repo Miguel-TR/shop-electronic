@@ -1,0 +1,17 @@
+import { CATEGORIAS } from '../filtros';
+import estilos from './Pie.module.css';
+
+export function Pie() {
+    return (
+        <footer className={estilos.pie}>
+            <nav aria-label="Pie de página">
+                <ul>
+                    {CATEGORIAS.map(({ id, nombre }) => <li key={id}><a href={`/catalogo/?categoria=${id}`}>{nombre}</a></li>)}
+                    <li><a href="/about">Sobre nosotros</a></li>
+                    <li><a href="/contact">Contacto</a></li>
+                </ul>
+            </nav>
+            <p>Copyright © {new Date().getFullYear()} SHOP ELECTRONIC</p>
+        </footer>
+    );
+}

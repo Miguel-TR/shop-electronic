@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Shop Electronic
+  description: Contrato de los endpoints que consume el front en React.
+  version: 0.1.0
+servers:
+  - url: http://localhost:3030
+paths:
+  /api/productos:
+    get:
+      summary: Lista el catálogo con filtros
+      parameters:
+        - { name: categoria, in: query, schema: { type: integer, minimum: 0 } }
+        - { name: busqueda, in: query, description: Texto contenido en el título, schema: { type: string, maxLength: 100 } }
+        - name: marca
+          in: query
+          description: Se puede repetir para incluir varias marcas
+          schema: { type: array, items: { type: integer, minimum: 0 } }
+        - { name: desde, in: query, description: Precio final mínimo, inclusive, schema: { type: integer, minimum: 0 } }
+        - { name: hasta, in: query, description: Precio final máximo, inclusive, schema: { type: integer, minimum: 0 } }
+        - name: orden
+          in: query
+          schema: { type: string, enum: [destacado, precio-asc, precio-desc, nombre], default: destacado }
+      responses:
+        '200':
+          description: Productos filtrados. Las marcas se cuentan antes de filtrar por marca y precio.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [productos, marcas]
+                properties:
+                  productos: { type: array, items: { $ref: '#/components/schemas/Producto' } }
+                  marcas: { type: array, items: { $ref: '#/components/schemas/Marca' } }
+        '400': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/sesion:
+    get:
+      summary: Usuario actual y cantidad de productos en el carrito
+      responses:
+        '200':
+          description: usuario es null si no hay sesión iniciada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [usuario, cantidadCarrito]
+                properties:
+                  usuario:
+                    type: object
+                    nullable: true
+                    required: [nombre, esAdmin]
+                    properties:
+                      nombre: { type: string }
+                      esAdmin: { type: boolean }
+                  cantidadCarrito: { type: integer }
+components:
+  responses:
+    Error:
+      description: Pedido inválido o falla del servidor
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string }
+  schemas:
+    Producto:
+      type: object
+      required: [id, titulo, imagen, precio, descuento, precioFinal, disponible]
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        imagen: { type: string, example: /img/monitorGamer-3.jpg }
+        precio: { type: number }
+        descuento: { type: number, description: Porcentaje }
+        precioFinal: { type: integer, description: Precio con el descuento aplicado y redondeado }
+        disponible: { type: boolean }
+    Marca:
+      type: object
+      required: [id, nombre, cantidad]
+      properties:
+        id: { type: integer }
+        nombre: { type: string }
+        cantidad: { type: integer }

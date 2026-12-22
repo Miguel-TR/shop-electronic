@@ -152,3 +152,10 @@ describe('acceso del dashboard', () => {
         expect(respuesta.headers['access-control-allow-origin']).toBeUndefined();
     });
 });
+
+describe('detalle de compra', () => {
+    it('responde 404 si la compra es de otro usuario', async () => {
+        db.Purchase.findByPk.mockResolvedValueOnce({ id: 9, id_user: 3, total: '100', products: [] });
+        await (await ingresar(2)).get('/carrito/9').expect(404);
+    });
+});

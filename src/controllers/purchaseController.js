@@ -28,7 +28,7 @@ const controller = {
             }
             const currentUser = req.session.userLogin;
             if (Number(currentUser.rol) !== 1 && Number(purchase.id_user) !== Number(currentUser.id)) {
-                return res.status(403).send('No tenes permiso para ver esta compra');
+                return res.status(404).send('Compra no encontrada');
             }
             res.render('purchases/purchaseDetail', {
                 title: 'Detalle de compra',

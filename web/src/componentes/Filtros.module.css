@@ -1,0 +1,18 @@
+.filtros summary { margin-bottom: 20px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.filtros fieldset { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--borde); }
+.filtros legend { margin-bottom: 12px; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.marca { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; }
+.marca input { width: 17px; height: 17px; accent-color: #000; }
+.marca small { color: var(--suave); }
+.precio { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.precio label { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.precio input { width: 100%; padding: 6px 8px; border: 1px solid #999; border-radius: 4px; font-size: 13px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.acciones .limpiar { background: #fff; color: #000; }
+.acciones .limpiar:hover { background: #eee; }
+
+@media (max-width: 860px) {
+    .filtros { padding-inline: 12px; }
+    .filtros summary { margin: 0; padding: 10px; border: 1px solid #777; border-radius: 4px; font-size: 13px; text-align: center; }
+    .filtros[open] summary { margin-bottom: 20px; }
+}

@@ -30,3 +30,11 @@ Aqui dejamos de muestra estas referencia de paginas ya que nos permite ver como 
 
 
 
+
+## Desarrollo
+1. Tener MySQL activo con la base `shop_electronic` y copiar `.env.example` como `.env`.
+2. `npm install` y `npm run build`.
+3. `npm run dev`: tienda en http://localhost:3030 y catálogo en React en http://localhost:3030/catalogo/.
+4. `npm run dev:web` (con el paso 3 activo): catálogo con recarga automática en http://localhost:5174/catalogo/.
+
+Antes de entregar: `npm run lint`, `npm test` y `npm run build`.

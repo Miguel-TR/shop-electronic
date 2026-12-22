@@ -1,0 +1,27 @@
+.encabezado { position: sticky; top: 0; z-index: 10; background: #000; color: #fff; }
+.fila { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; max-width: 1440px; margin: auto; padding: 16px 20px 10px; }
+.logo { font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 1px; white-space: nowrap; }
+.logo:hover { text-decoration: none; }
+.buscador { display: flex; max-width: 260px; border-bottom: 1px solid #777; }
+.buscador:focus-within { border-color: #fff; }
+.buscador input { width: 100%; min-width: 0; padding: 8px; border: 0; outline: 0; background: none; color: #fff; }
+.buscador input::placeholder { color: #bbb; }
+.buscador button { padding: 8px; border: 0; background: none; color: #fff; }
+.cuenta { display: flex; justify-content: flex-end; gap: 20px; font-weight: 700; }
+.cuenta i { margin-right: 4px; font-size: 18px; }
+.navegacion ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 36px; padding: 10px 20px 20px; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+.encabezado [aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+.menu { display: none; }
+
+@media (max-width: 860px) {
+    .fila { grid-template-columns: auto 1fr auto; gap: 10px 14px; padding: 12px 16px; }
+    .logo { font-size: 30px; text-align: center; }
+    .buscador { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+    .navegacion, .cuenta span { display: none; }
+    .menu { display: block; }
+    .menu summary { padding: 6px; font-size: 20px; list-style: none; cursor: pointer; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu ul { position: absolute; inset: 100% 0 auto; padding: 8px 20px 20px; background: #000; font-weight: 700; text-transform: uppercase; }
+    .menu li { border-bottom: 1px solid #333; }
+    .menu li a { display: block; padding: 12px 0; }
+}

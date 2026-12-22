@@ -19,6 +19,8 @@ const purchaseRoutesAPI = require('./routes/api/purchaseRoutes');
 const productRoutesAPIs = require('./routes/api/productRoutes');
 const userRoutesAPIs = require('./routes/api/userRoutes');
 const apiAdminMiddleware = require('./middlewares/apiAdminMiddleware');
+const rutasProductos = require('../api/rutas/productos');
+const rutasSesion = require('../api/rutas/sesion');
 const sessionUser = require('./middlewares/sessionUser');
 
 // ************ express() ************
@@ -29,6 +31,7 @@ const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('he
 
 app.use('/api', cors({ origin: DASHBOARD_URL, credentials: true }));
 app.use(express.static(path.join(__dirname, '../public')));
+app.use('/catalogo', express.static(path.join(__dirname, '../web/dist')));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(methodOverride('_method'));
@@ -53,6 +56,8 @@ app.use('/', aboutRoute);
 app.use('/', userRoute);
 app.use('/', contactRoute);
 app.use('/carrito', purchaseRoute);
+app.use('/api/productos', rutasProductos);
+app.use('/api/sesion', rutasSesion);
 app.use('/api/products', productRoutesAPIs);
 app.use('/api/users', apiAdminMiddleware, userRoutesAPIs);
 app.use('/api/purchases', apiAdminMiddleware, purchaseRoutesAPI);

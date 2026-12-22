@@ -1,0 +1,23 @@
+:root { --suave: #666; --borde: #ddd; --foto: #f4f4f4; --oferta: #23752f; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Chivo', sans-serif; font-size: 14px; line-height: 1.5; color: #000; background: #fff; }
+#raiz { display: flex; flex-direction: column; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+ul { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+main button {
+    padding: 8px 14px;
+    border: 1px solid #000;
+    border-radius: 4px;
+    background: #000;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+main button:hover { background: #333; }
+:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }

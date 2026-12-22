@@ -4,9 +4,12 @@
   "description": "Nuestra pagina web se enfoca en la venta de productos electronicos en especial componentes de pc, ya sea para el uso de estudios, ofimatica o gamer. Tambien se podra ver las caracteristicas de los productos y ademas encontrara informacion hacerca de las ofertas.",
   "main": "app.js",
   "scripts": {
-    "test": "vitest run",
     "start": "node ./src/app.js",
-    "dev": "nodemon ./src/app.js"
+    "dev": "nodemon --watch src --watch api ./src/app.js",
+    "dev:web": "npm run dev -w web",
+    "lint": "eslint .",
+    "test": "vitest run --dir tests && npm test -w web",
+    "build": "npm run build -w web"
   },
   "repository": {
     "type": "git",
@@ -35,8 +38,20 @@
     "sequelize": "^6.37.3"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
     "nodemon": "^3.1.0",
     "supertest": "^7.1.4",
+    "typescript-eslint": "^8.75.0",
     "vitest": "^3.2.4"
+  },
+  "workspaces": [
+    "web"
+  ],
+  "overrides": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
   }
 }

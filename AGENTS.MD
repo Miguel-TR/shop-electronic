@@ -4,13 +4,13 @@
 Construir y validar el MVP shop bike (aplicando revisión de código asistida por IA, tests automáticos, seguridad OWASP, documentación verificada y CI/CD.
 
 ## Stack
-React, Javascript,Node, Express, SQL (MySQL), Vitest, Testing Library y Supertest.
+React y TypeScript (front, en `web/`), JavaScript, Node, Express, SQL (MySQL), Vitest, Testing Library y Supertest.
 
 ## Arquitectura y Reglas de Código
-- Usar Javascript, nombres del dominio en español y props tipadas.
+- Usar TypeScript en el front y JavaScript en el backend, nombres del dominio en español y props tipadas.
 - Separar rutas, servicios y acceso a datos; mantener los datos y acceso en `api/data/`.
 - Validar parámetros y payloads en la puerta (,estados, cantidades) y responder `{ error }` con el código HTTP correcto (`400`, `401`, `404`, `409`).
-- **Control de acceso (A01):** Toda lectura o mutación privada (productos, estados de pedido, reportes) debe filtrar por el `cooperativa_id` del usuario autenticado; devolver `404` si el recurso no le pertenece.
+- **Control de acceso (A01):** Toda lectura o mutación privada (productos, estados de pedido, reportes) debe filtrar por el usuario autenticado: cada cliente accede solo a lo suyo y el administrador a todo; devolver `404` si el recurso no le pertenece.
 - Usar SQL parametrizado (`$1, $2...`) y seleccionar solo las columnas que consume el frontend.
 - Usar Redux Toolkit para estado compartido; cada thunk debe manejar estados de carga, éxito y error.
 - Incluir dependencias completas en `useEffect` y no guardar datos derivados en el estado.

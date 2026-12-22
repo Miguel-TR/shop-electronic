@@ -1,0 +1,18 @@
+.catalogo { flex: 1; width: 100%; max-width: 1440px; margin: auto; padding: 24px 16px 60px; }
+.migas { color: var(--suave); font-size: 12px; }
+.migas span { color: #000; font-weight: 700; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 6px 0 28px; }
+.cabecera h1 { font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
+.cabecera select { padding: 8px 12px; border: 1px solid #777; border-radius: 4px; background: #fff; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+.cuerpo { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px; align-items: start; }
+.grilla { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 14px; }
+.aviso { display: grid; justify-items: center; gap: 14px; padding: 60px 20px; text-align: center; }
+
+@media (max-width: 1100px) { .grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+    .catalogo { padding-inline: 0; }
+    .migas, .cabecera { padding-inline: 12px; }
+    .cabecera { margin-bottom: 14px; }
+    .cuerpo { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
+}
