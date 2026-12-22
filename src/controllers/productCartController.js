@@ -1,10 +1,5 @@
 const db = require('../database/models');
-
-function unitPrice(product) {
-    const price = Number(product.price);
-    const discount = Number(product.discount) || 0;
-    return Math.round(price * (1 - discount / 100));
-}
+const { precioFinal } = require('../services/catalogo');
 
 function getCart(req) {
     return req.session.cart || {};
@@ -22,7 +17,7 @@ const controller = {
             const products = await db.Product.findAll({ where: { id: ids } });
             items = ids.map(id => products.find(p => p.id === id)).filter(Boolean).map(p => {
                 const quantity = getCart(req)[p.id];
-                const price = unitPrice(p);
+                const price = precioFinal(p);
                 return { product: p, quantity, price, subtotal: price * quantity };
             });
         }
@@ -89,4 +84,4 @@ const controller = {
     }
 };
 
-module.exports = { controller, unitPrice };
+module.exports = { controller };

@@ -1,6 +1,7 @@
 // ************ Require's ************
 require('dotenv').config();
 const express = require('express');
+const crypto = require('crypto');
 const path = require('path');
 const methodOverride = require('method-override');
 const session = require('express-session');
@@ -22,15 +23,16 @@ const sessionUser = require('./middlewares/sessionUser');
 // ************ express() ************
 const app = express();
 const PORT = process.env.PORT || 3030;
+const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 
 app.use(cors());
 app.use(express.static(path.join(__dirname, '../public')));
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(methodOverride('_method'));
-app.use(cookieParser());
+app.use(cookieParser(SECRET));
 app.use(session({
-    secret: process.env.SESSION_SECRET || 'secret',
+    secret: SECRET,
     resave: false,
     saveUninitialized: false
 }));

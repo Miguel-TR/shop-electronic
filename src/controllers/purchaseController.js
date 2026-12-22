@@ -1,5 +1,5 @@
 const db = require('../database/models');
-const { unitPrice } = require('./productCartController');
+const { precioFinal } = require('../services/catalogo');
 
 const controller = {
     list: (req, res) => {
@@ -60,7 +60,7 @@ const controller = {
                 return res.status(400).send(`Stock insuficiente para ${outOfStock.title}`);
             }
 
-            const total = items.reduce((acc, p) => acc + unitPrice(p) * cart[p.id], 0);
+            const total = items.reduce((acc, p) => acc + precioFinal(p) * cart[p.id], 0);
 
             await db.sequelize.transaction(async (t) => {
                 const purchase = await db.Purchase.create({ id_user: user.id, total }, { transaction: t });
@@ -70,7 +70,7 @@ const controller = {
                         id_purchase: purchase.id,
                         id_product: product.id,
                         amount: quantity,
-                        subtotal: unitPrice(product) * quantity
+                        subtotal: precioFinal(product) * quantity
                     }, { transaction: t });
                     await product.decrement('stock', { by: quantity, transaction: t });
                 }

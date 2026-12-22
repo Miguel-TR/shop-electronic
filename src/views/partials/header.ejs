@@ -1,31 +1,66 @@
-<header>
-    <div class="personal">
-        <a href="/" id="logo"><img src="/images/logoMobile.png" alt="No se encontro el logo."></a>
-        <form action="/products/search" class="buscador" method="GET">
-            <input name="search" placeholder="BUSCAR PROCESADOR, NOTEBOOK">
-            <button type="submit"><i class="fas fa-search"></i></button>
+<%
+const usuario = locals.user || null;
+const esAdmin = Boolean(usuario) && Number(usuario.rol) === 1;
+const actual = locals.categoria || null;
+const enlaces = [
+    { href: '/', texto: 'Inicio' },
+    { href: '/products/filter/1', texto: 'PC de escritorio', id: 1 },
+    { href: '/products/filter/2', texto: 'Notebooks', id: 2 },
+    { href: '/products/filter/3', texto: 'Consolas', id: 3 },
+    { href: '/products/filter/4', texto: 'Periféricos', id: 4 },
+    ...(esAdmin
+        ? [{ href: '/products/create', texto: 'Crear producto' }, { href: '/userList/', texto: 'Usuarios' }]
+        : [{ href: '/about', texto: 'Sobre nosotros' }, { href: '/contact', texto: 'Contacto' }])
+];
+const anuncios = ['Hardware y tecnología', 'Garantía en nuestros productos', 'Coordinamos tu envío', 'PC, notebooks, consolas y periféricos'];
+%>
+<div class="anuncios">
+    <div class="anuncios-pista">
+        <% [0, 1, 2, 3].forEach(vuelta => { %>
+        <ul <%- vuelta ? 'aria-hidden="true"' : '' %>>
+            <% anuncios.forEach(anuncio => { %><li><%= anuncio %></li><% }) %>
+        </ul>
+        <% }) %>
+    </div>
+</div>
+<header class="encabezado">
+    <div class="encabezado-fila">
+        <details class="menu">
+            <summary aria-label="Menú"><i class="fas fa-bars" aria-hidden="true"></i></summary>
+            <ul>
+                <% enlaces.forEach(enlace => { %>
+                <li><a href="<%= enlace.href %>" <%- enlace.id && enlace.id === actual ? 'aria-current="page"' : '' %>><%= enlace.texto %></a></li>
+                <% }) %>
+                <% if (usuario) { %>
+                <li><form action="/user/<%= usuario.email %>" method="post"><button type="submit">Cerrar sesión</button></form></li>
+                <% } else { %>
+                <li><a href="/register">Registrate</a></li>
+                <% } %>
+            </ul>
+        </details>
+        <form action="/products/search" class="buscador" method="GET" role="search">
+            <button type="submit" aria-label="Buscar"><i class="fas fa-search" aria-hidden="true"></i></button>
+            <input type="search" name="search" placeholder="Buscar" aria-label="Buscar productos" value="<%= locals.busqueda || '' %>">
         </form>
+        <a href="/" class="logo">Shop Electronic</a>
         <div class="cuenta">
-            <a href="/login" id="sesion"><i class="far fa-user-circle"></i> Iniciar sesión</a>
-            <a href="/carrito" id="carrito"><i class="fas fa-shopping-cart"></i></a>
+            <% if (usuario) { %>
+            <a href="/userDetail/" aria-label="Mi cuenta"><i class="far fa-user" aria-hidden="true"></i><span><%= usuario.firstName %></span></a>
+            <form action="/user/<%= usuario.email %>" method="post"><button type="submit">Salir</button></form>
+            <% } else { %>
+            <a href="/login" aria-label="Ingresar"><i class="far fa-user" aria-hidden="true"></i><span>Ingresá</span></a>
+            <a href="/register"><span>Registrate</span></a>
+            <% } %>
+            <% if (!esAdmin) { %>
+            <a href="/carrito" aria-label="Carrito, <%= locals.cantidadCarrito || 0 %> productos"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span>Carrito</span> (<%= locals.cantidadCarrito || 0 %>)</a>
+            <% } %>
         </div>
     </div>
-    <nav>
+    <nav class="nav" aria-label="Principal">
         <ul>
-            <li><a href="/">Inicio</a></li>
-            <li><a href="/products/filter/1">PC de escritorio</a></li>
-            <li><a href="/products/filter/2">PC portatiles</a></li>
-            <li><a href="/products/filter/4">Perifericos</a></li>
-            <li><a href="/about">Acerca de</a></li>
-            <li><a href="/contact">Contacto</a></li>
-        </ul>
-        <ul>
-            <li><a href="/register"><i class="far fa-address-card"></i> Registrarme</a></li>
-            <li><a href="/login" id="sesion"><i class="far fa-user-circle"></i> Iniciar sesión</a></li>
-            <li><a href="/carrito" id="carrito"><i class="fas fa-shopping-cart"></i></a></li>
+            <% enlaces.forEach(enlace => { %>
+            <li><a href="<%= enlace.href %>" <%- enlace.id && enlace.id === actual ? 'aria-current="page"' : '' %>><%= enlace.texto %></a></li>
+            <% }) %>
         </ul>
     </nav>
-    <div class="boton-desplegable">
-        <button><i class="fas fa-bars"></i></button>
-    </div>
 </header>

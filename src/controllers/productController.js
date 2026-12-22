@@ -2,8 +2,8 @@
 const db = require('../database/models');
 const { Op } = require('sequelize');
 const Products = db.Product;
-const Brands = db.Brand;
 const Categories = db.Category;
+const { precioFinal, leerFiltros, aplicarFiltros, contarMarcas } = require('../services/catalogo');
 
 const user = (req) => req.session.userLogin || null;
 
@@ -21,65 +21,63 @@ const oldFromProduct = (p) => ({
     category: p.id_category
 });
 
-const renderFormError = (res, title, data) => res.status(422).render(data.view, {
-    title,
-    user: data.user,
-    errors: data.errors,
-    old: data.old,
-    product: data.product || null
-});
-
-const controller = {
-	index: (req, res) => {
-		Products
-			.findAll({
-				include: [{ association: 'categories' }, { association: 'brands' }],
-				order: [['id', 'ASC']]
-			})
-			.then(products => {
-				return res.render('home', {
-					title: 'Inicio',
-					products,
-					user: user(req),
-					formatPrice: toThousand
-				});
-			})
-			.catch(error => {
-				console.error(error);
-				res.status(500).send('Error al cargar los productos');
-			});
-	},
-
-	search: (req, res) => {
-		const term = (req.query.search || '').trim();
-		const where = term ? { title: { [Op.like]: `%${term}%` } } : {};
-		Products.findAll({
+const listar = async (req, res, { titulo, where = {}, busqueda = '', categoria = null, portada = false }) => {
+	const { error, filtros } = leerFiltros(req.query);
+	if (error) {
+		return res.status(400).json({ error });
+	}
+	try {
+		const encontrados = await Products.findAll({
 			include: [{ association: 'categories' }, { association: 'brands' }],
 			where,
 			order: [['id', 'ASC']]
-		})
-			.then(products => {
-				res.render('home', { title: 'Busqueda', products, user: user(req), formatPrice: toThousand });
-			})
-			.catch(error => {
-				console.error(error);
-				res.status(500).send('Error en la busqueda');
-			});
+		});
+		res.render('home', {
+			title: titulo,
+			titulo,
+			busqueda,
+			categoria,
+			portada: portada && !Object.keys(req.query).length,
+			ruta: req.baseUrl + req.path,
+			filtros,
+			marcas: contarMarcas(encontrados),
+			products: aplicarFiltros(encontrados, filtros),
+			user: user(req),
+			precioFinal,
+			formatPrice: toThousand
+		});
+	} catch (error) {
+		console.error(error);
+		res.status(500).send('Error al cargar los productos');
+	}
+};
+
+const controller = {
+	index: (req, res) => listar(req, res, { titulo: 'Productos', portada: req.baseUrl === '' }),
+
+	search: (req, res) => {
+		const busqueda = String(req.query.search || '').trim();
+		return listar(req, res, {
+			titulo: busqueda ? `Resultados para "${busqueda}"` : 'Productos',
+			busqueda,
+			where: busqueda ? { title: { [Op.like]: `%${busqueda}%` } } : {}
+		});
 	},
 
-	filterByCategory: (req, res) => {
-		Products.findAll({
-			include: [{ association: 'categories' }, { association: 'brands' }],
-			where: { id_category: req.params.category },
-			order: [['id', 'ASC']]
-		})
-			.then(products => {
-				res.render('home', { title: 'Productos', products, user: user(req), formatPrice: toThousand });
-			})
-			.catch(error => {
-				console.error(error);
-				res.status(500).send('Error al filtrar productos');
-			});
+	filterByCategory: async (req, res) => {
+		if (!/^\d+$/.test(req.params.category)) {
+			return res.status(400).json({ error: 'La categoria no es valida' });
+		}
+		try {
+			const categoria = await Categories.findByPk(req.params.category);
+			if (!categoria) {
+				return res.status(404).send('Categoria no encontrada');
+			}
+			await listar(req, res, { titulo: categoria.name, categoria: categoria.id, where: { id_category: categoria.id } });
+		} catch (error) {
+			console.error(error);
+			res.status(500).send('Error al filtrar productos');
+		}
 	},
 
 	create: (req, res) => {
@@ -120,13 +118,11 @@ const controller = {
 			if (!product) {
 				return res.status(404).send('Producto no encontrado');
 			}
-			const discount = Number(product.discount) || 0;
-			const finalPrice = Math.round(Number(product.price) * (1 - discount / 100));
 			res.render('productDetail', {
 				title: product.title,
 				products: product,
 				user: user(req),
-				finalPrice,
+				finalPrice: precioFinal(product),
 				formatPrice: toThousand
 			});
 		} catch (error) {

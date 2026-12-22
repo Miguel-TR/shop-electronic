@@ -1,31 +1,27 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<%- include('../partials/head.ejs',{title:'Detalle de compra'}) %>
+<%- include('../partials/head.ejs', { title: 'Detalle de compra' }) %>
 
 <body>
-    <% if(user){ %>
-        <%- include('../partials/headerUser.ejs',{user}) %>
-    <% }else{ %>
-        <%- include('../partials/header.ejs') %>
-    <% } %>
-    <main>
-        <h1 class="purchase-detail__title">Compra #<%= purchase.id %> ($<%= Number(purchase.total).toLocaleString('es-AR') %>)</h1>
-        <p><%= purchase.createdAt %></p>
-        <section class="purchase-detail__section">
-            <% purchase.products.forEach( product => { %>
-                <article class="purchase__article">
-                    <figure>
-                        <img class="purchase__img" src="/img/<%= product.image %>" alt="<%= product.title %>" width="100" height="100">
-                    </figure>
-                    <div class="purchase__info">
-                        <h2 class="purchase__title"><%= product.title %><span class="purchase__amount"> (<%= product.ProductPurchase.amount %> unidades)</span></h2>
-                        <p class="purchase__subtotal">$<%= Number(product.ProductPurchase.subtotal).toLocaleString('es-AR') %></p>
-                    </div>
-                </article>
-            <% }) %>
-        </section>
-        <a href="/" class="purchase-back">Volver</a>
+    <%- include('../partials/header.ejs') %>
+    <main class="carrito">
+        <div class="carrito-cabecera">
+            <h1>Compra #<%= purchase.id %></h1>
+            <strong>$<%= Number(purchase.total).toLocaleString('es-AR') %></strong>
+        </div>
+        <p><%= new Date(purchase.get('created_at')).toLocaleDateString('es-AR') %></p>
+        <% purchase.products.forEach(product => { %>
+        <article class="item">
+            <div class="item-foto"><img src="/img/<%= product.image %>" alt="<%= product.title %>"></div>
+            <div>
+                <h2><%= product.title %></h2>
+                <small><%= product.ProductPurchase.amount %> unidades</small>
+            </div>
+            <strong>$<%= Number(product.ProductPurchase.subtotal).toLocaleString('es-AR') %></strong>
+        </article>
+        <% }) %>
+        <a href="/" class="boton boton-claro">Volver</a>
     </main>
     <%- include('../partials/footer.ejs') %>
 </body>

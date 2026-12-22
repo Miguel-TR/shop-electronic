@@ -10,8 +10,8 @@ async function sessionUser(req, res, next) {
                 delete req.session.userLogin;
             }
         }
-        if (req.cookies.user && !req.session.userLogin) {
-            const user = await db.User.findOne({ where: { email: req.cookies.user } });
+        if (req.signedCookies.user && !req.session.userLogin) {
+            const user = await db.User.findOne({ where: { email: req.signedCookies.user } });
             if (user) {
                 req.session.userLogin = user;
             }
@@ -19,6 +19,8 @@ async function sessionUser(req, res, next) {
     } catch (error) {
         console.error(error);
     }
+    res.locals.user = req.session.userLogin || null;
+    res.locals.cantidadCarrito = Object.values(req.session.cart || {}).reduce((total, n) => total + n, 0);
     next();
 }
 module.exports = sessionUser;

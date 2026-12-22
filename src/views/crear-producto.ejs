@@ -5,12 +5,7 @@
 
 <body>
     <!-- HEADER -->
-    <% if(user){ %>
-    <%- include('partials/headerUser.ejs',{user}) %>
-
-    <% }else{ %>
-      <%- include('partials/header.ejs') %>
-    <% } %>
+    <%- include('partials/header.ejs') %>
 
     <main class="main-crear-producto">
     
@@ -26,72 +21,70 @@
             </ul>
           </section>
           <div class="campo-info">
-            <input name="title" type="text" class="name" value="<%= (locals.old && old.title) ? old.title : '' %>" >
-            <label class="label-form" for="title">Ingresa el nombre del producto
+            <input id="title" name="title" type="text" class="name" value="<%= (locals.old && old.title) ? old.title : '' %>" >
+            <label for="title" class="label-form">Ingresa el nombre del producto
             </label>
           </div>
           <div class="campo-info campo-info-descripcion">
-            <label class="label-form" for="description">Descripción del producto</label>
-            <textarea name="description" class="label-form description" rows="3"><%= (locals.old && old.description) ? old.description : '' %></textarea>
+            <label for="description" class="label-form">Descripción del producto</label>
+            <textarea id="description" name="description" class="label-form description" rows="3"><%= (locals.old && old.description) ? old.description : '' %></textarea>
           </div>
           <div class="campo-info">
-            <label class="label-selector" for="brand">Marca del producto</label>
-            <select name="brand" id="brand" class="brand">
+            <label for="brand" class="label-selector">Marca del producto</label>
+            <select id="brand" name="brand" class="brand">
               <option value="">SELECCIONE LA MARCA</option>
-              <% if (locals.old && old.brand) { %><option value="<%= old.brand %>" selected><%= old.brand %></option><% } %>
-              <option value="1">SAMSUNG</option>
-              <option value="2">LG</option>
-              <option value="3">HYPERX</option>
-              <option value="4">AMD</option>
-              <option value="5">INTEL</option>
-              <option value="6">GIGABYTE</option>
-              <option value="7">ASUS</option>
-              <option value="8">LENOVO</option>
-              <option value="9">ACER</option>
-              <option value="10">REDRAGON</option>
-              <option value="11">LOGITECH</option>
-              <option value="12">SONY</option>
-              <option value="13">MICROSOFT</option>
-              <option value="14">NINTENDO</option>
+              <option value="1" <%= old.brand == 1 ? 'selected' : '' %>>SAMSUNG</option>
+              <option value="2" <%= old.brand == 2 ? 'selected' : '' %>>LG</option>
+              <option value="3" <%= old.brand == 3 ? 'selected' : '' %>>HYPERX</option>
+              <option value="4" <%= old.brand == 4 ? 'selected' : '' %>>AMD</option>
+              <option value="5" <%= old.brand == 5 ? 'selected' : '' %>>INTEL</option>
+              <option value="6" <%= old.brand == 6 ? 'selected' : '' %>>GIGABYTE</option>
+              <option value="7" <%= old.brand == 7 ? 'selected' : '' %>>ASUS</option>
+              <option value="8" <%= old.brand == 8 ? 'selected' : '' %>>LENOVO</option>
+              <option value="9" <%= old.brand == 9 ? 'selected' : '' %>>ACER</option>
+              <option value="10" <%= old.brand == 10 ? 'selected' : '' %>>REDRAGON</option>
+              <option value="11" <%= old.brand == 11 ? 'selected' : '' %>>LOGITECH</option>
+              <option value="12" <%= old.brand == 12 ? 'selected' : '' %>>SONY</option>
+              <option value="13" <%= old.brand == 13 ? 'selected' : '' %>>MICROSOFT</option>
+              <option value="14" <%= old.brand == 14 ? 'selected' : '' %>>NINTENDO</option>
             </select>
           </div>
           <div class="campo-info">
-            <input name="warranty" type="text" class="warranty" value="<%= (locals.old && old.warranty) ? old.warranty : '' %>" >
-            <label class="label-form" for="warranty">Ingresa la garantia
+            <input id="warranty" name="warranty" type="text" class="warranty" value="<%= (locals.old && old.warranty) ? old.warranty : '' %>" >
+            <label for="warranty" class="label-form">Ingresa la garantia
             </label>
           </div>
           <div class="campo-info">
-            <input name="price" type="text" class="price" value="<%= (locals.old && old.price) ? old.price : '' %>" >
-            <label class="label-form" for="price">Ingresa el precio</label>
+            <input id="price" name="price" type="text" class="price" value="<%= (locals.old && old.price) ? old.price : '' %>" >
+            <label for="price" class="label-form">Ingresa el precio</label>
           </div>
           <div class="campo-info">
-            <input name="discount" type="text" class="discount" value="<%= (locals.old && old.discount) ? old.discount : '' %>" >
-            <label class="label-form" for="discount">Ingresa el descuento</label>
+            <input id="discount" name="discount" type="text" class="discount" value="<%= (locals.old && old.discount) ? old.discount : '' %>" >
+            <label for="discount" class="label-form">Ingresa el descuento</label>
           </div>
           <div class="campo-info">
-            <input name="stock" type="text" class="stock" value="<%= (locals.old && old.stock) ? old.stock : '' %>" >
-            <label class="label-form" for="stock">Ingresa el stock</label>
+            <input id="stock" name="stock" type="text" class="stock" value="<%= (locals.old && old.stock) ? old.stock : '' %>" >
+            <label for="stock" class="label-form">Ingresa el stock</label>
           </div>
           
           <div class="campo-info">
-            <label class="label-selector" for="category">Categoría del producto</label>
-            <select name="category" id="category" class="category">
+            <label for="category" class="label-selector">Categoría del producto</label>
+            <select id="category" name="category" class="category">
               <option value="">SELECCIONE LA CATEGORÍA</option>
-              <% if (locals.old && old.category) { %><option value="<%= old.category %>" selected><%= old.category %></option><% } %>
-              <option value="1">PC DESKTOP</option>
-              <option value="2">PC PORTATIL</option>
-              <option value="3">CONSOLA</option>
-              <option value="4">PERIFERICO</option>
+              <option value="1" <%= old.category == 1 ? 'selected' : '' %>>PC DESKTOP</option>
+              <option value="2" <%= old.category == 2 ? 'selected' : '' %>>PC PORTATIL</option>
+              <option value="3" <%= old.category == 3 ? 'selected' : '' %>>CONSOLA</option>
+              <option value="4" <%= old.category == 4 ? 'selected' : '' %>>PERIFERICO</option>
             </select>
           </div>
           <div class="campo-info">
-            <label for="image" class="label-image">Subir Imagen</label>
-            <input name="img" class="input-image" type="file">
+            <label for="img" class="label-image">Subir Imagen</label>
+            <input id="img" name="img" class="input-image" type="file">
   
           </div>
           <div class="campo-info campo-info-specifications">
-            <label class="label-form" for="specifications">Especificaciones</label>
-            <textarea name="specifications" class="label-form specifications" rows="3"><%= (locals.old && old.specifications) ? old.specifications : '' %></textarea>
+            <label for="specifications" class="label-form">Especificaciones</label>
+            <textarea id="specifications" name="specifications" class="label-form specifications" rows="3"><%= (locals.old && old.specifications) ? old.specifications : '' %></textarea>
           </div>
   
           <div class="campo-info">

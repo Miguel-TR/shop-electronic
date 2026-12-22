@@ -61,9 +61,11 @@ const controller = {
         }
         req.session.userLogin = user;
         if (remember) {
-          res.cookie('user', user.email, { maxAge: 7 * 24 * 60 * 60 * 1000 });
+          res.cookie('user', user.email, { maxAge: 7 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'lax', signed: true });
         }
-        return res.redirect(req.session.returnTo || '/');
+        const destino = req.session.returnTo || '/';
+        delete req.session.returnTo;
+        return res.redirect(destino);
       })
       .catch(error => {
         console.error(error);
@@ -76,9 +78,7 @@ const controller = {
       if (err) {
         return console.log(err);
       }
-      if (req.cookies.user) {
-        res.clearCookie('user');
-      }
+      res.clearCookie('user');
       res.redirect('/login');
     });
   },

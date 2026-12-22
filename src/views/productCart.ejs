@@ -1,82 +1,57 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<%- include('partials/head.ejs',{title:'Carrito de compras'}) %>
+<%- include('partials/head.ejs', { title: 'Carrito de compras' }) %>
 
 <body>
-    <!-- HEADER -->
-    <% if(user){ %>
-        <%- include('partials/headerUser.ejs',{user}) %>
-    <% }else{ %>
-        <%- include('partials/header.ejs') %>
-    <% } %>
-
-    <main>
-        <div class="sectionTitle " role="alert">
-            <h2>Carrito de compras</h2>
-        </div>
-
-        <% if (typeof comprado !== 'undefined' && comprado) { %>
-            <p class="carrito-mensaje">¡Gracias por tu compra!</p>
-        <% } %>
-
-        <% if (!items.length) { %>
-            <p style="text-align:center">Tu carrito esta vacio. <a href="/">Ver productos</a></p>
-        <% } else { %>
-        <a href="/carrito/vaciar" class="deletePoint" onclick="return confirm('¿Vaciar el carrito?')"><i class="fa-solid fa-trash"></i> Vaciar carrito</a>
-
-        <table class="carrito-tabla">
-            <thead>
-                <tr>
-                    <th>PRODUCTO</th>
-                    <th>PRECIO</th>
-                    <th>CANTIDAD</th>
-                    <th>TOTAL</th>
-                    <th>ELIMINAR</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% items.forEach(item => { %>
-                <tr>
-                    <td>
-                        <a href="/products/detail/<%= item.product.id %>"><img src="/img/<%= item.product.image %>" alt="<%= item.product.title %>"></a>
-                        <%= item.product.title %>
-                    </td>
-                    <td>$<%= formatPrice ? formatPrice(item.price) : item.price %></td>
-                    <td>
-                        <form action="/carrito/<%= item.product.id %>?_method=PUT" method="POST">
-                            <input type="number" name="quantity" value="<%= item.quantity %>" min="1" max="<%= item.product.stock %>">
-                            <button type="submit">Actualizar</button>
-                        </form>
-                    </td>
-                    <td>$<%= formatPrice ? formatPrice(item.subtotal) : item.subtotal %></td>
-                    <td>
-                        <form action="/carrito/<%= item.product.id %>?_method=DELETE" method="POST">
-                            <button type="submit">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
-                <% }) %>
-            </tbody>
-        </table>
-
-        <section class="carrito-resumen">
-            <h5>Total carrito</h5>
-            <div><span>Subtotal</span><span>$<%= formatPrice ? formatPrice(total) : total %></span></div>
-            <div><span>Envio</span><span>A coordinar</span></div>
-            <hr>
-            <div><h3>Total:</h3><p><strong>$<%= formatPrice ? formatPrice(total) : total %></strong></p></div>
-            <form action="/carrito" method="POST">
-                <button type="submit">Finalizar compra</button>
+    <%- include('partials/header.ejs') %>
+    <main class="carrito">
+        <% if (comprado) { %><p class="aviso" role="status">¡Gracias por tu compra!</p><% } %>
+        <div class="carrito-cabecera">
+            <h1>Carrito de compras</h1>
+            <% if (items.length) { %>
+            <form action="/carrito/vaciar" method="POST" onsubmit="return confirm('¿Vaciar el carrito?')">
+                <button type="submit" class="enlace-boton">Vaciar carrito</button>
             </form>
-            <a href="/" class="buttoncarrito">Seguir comprando</a>
-        </section>
+            <% } %>
+        </div>
+        <% if (!items.length) { %>
+        <p class="vacio">El carrito de compras está vacío. <a href="/">Ver productos</a></p>
+        <% } else { %>
+        <div class="carrito-cuerpo">
+            <div>
+                <% items.forEach(item => { %>
+                <article class="item">
+                    <a href="/products/detail/<%= item.product.id %>"><img src="/img/<%= item.product.image %>" alt="<%= item.product.title %>"></a>
+                    <div>
+                        <h2><%= item.product.title %></h2>
+                        <small>$<%= formatPrice(item.price) %> c/u</small>
+                        <div class="item-acciones">
+                            <form action="/carrito/<%= item.product.id %>?_method=PUT" method="POST">
+                                <input type="number" name="quantity" value="<%= item.quantity %>" min="1" max="<%= item.product.stock %>" aria-label="Cantidad de <%= item.product.title %>">
+                                <button type="submit" class="boton-claro">Actualizar</button>
+                            </form>
+                            <form action="/carrito/<%= item.product.id %>?_method=DELETE" method="POST">
+                                <button type="submit" class="enlace-boton" aria-label="Eliminar <%= item.product.title %>">Eliminar</button>
+                            </form>
+                        </div>
+                    </div>
+                    <strong>$<%= formatPrice(item.subtotal) %></strong>
+                </article>
+                <% }) %>
+            </div>
+            <aside class="resumen">
+                <dl>
+                    <div><dt>Subtotal</dt><dd>$<%= formatPrice(total) %></dd></div>
+                    <div><dt>Envío</dt><dd>A coordinar</dd></div>
+                    <div class="total"><dt>Total</dt><dd>$<%= formatPrice(total) %></dd></div>
+                </dl>
+                <form action="/carrito" method="POST"><button type="submit" class="boton">Finalizar compra</button></form>
+                <a href="/" class="boton boton-claro">Seguir comprando</a>
+            </aside>
+        </div>
         <% } %>
     </main>
-
-    <!-- FOOTER -->
     <%- include('partials/footer.ejs') %>
-
 </body>
-
 </html>

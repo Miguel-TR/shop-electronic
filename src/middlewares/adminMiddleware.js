@@ -4,7 +4,9 @@ function adminMiddleware(req, res, next) {
         return next();
     }
     if (!user) {
-        req.session.returnTo = req.originalUrl;
+        if (req.method === 'GET') {
+            req.session.returnTo = req.originalUrl;
+        }
         return res.redirect('/login');
     }
     res.status(403).send('No tenes permisos de administrador');

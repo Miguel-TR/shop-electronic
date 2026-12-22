@@ -1,76 +1,55 @@
 <!DOCTYPE html>
 <html lang="es">
 
-<%- include('partials/head.ejs',{title: products.title}) %>
+<%- include('partials/head.ejs', { title: products.title }) %>
 
 <body>
-    <!-- HEADER -->
-    <% if(user){ %>
-        <%- include('partials/headerUser.ejs',{user}) %>
-    <% }else{ %>
-        <%- include('partials/header.ejs') %>
-    <% } %>
-
-    <main class="main-detail">
-        <section class="section-detalle">
-            <div class="campo-detalle">
+    <%- include('partials/header.ejs') %>
+    <main class="detalle">
+        <nav class="migas" aria-label="Migas de pan">
+            <a href="/">Inicio</a> .
+            <% if (products.categories) { %><a href="/products/filter/<%= products.id_category %>"><%= products.categories.name %></a> .<% } %>
+            <span aria-current="page"><%= products.title %></span>
+        </nav>
+        <div class="detalle-cuerpo">
+            <div class="detalle-foto"><img src="/img/<%= products.image %>" alt="<%= products.title %>"></div>
+            <div class="detalle-info">
                 <h1><%= products.title %></h1>
-                <% if (Number(products.discount) > 0) { %>
-                    <h2 class="precio-tachado">$<%= formatPrice(products.price) %></h2>
-                    <h2>$<%= formatPrice(finalPrice) %> <small>(-<%= products.discount %>%)</small></h2>
-                <% } else { %>
-                    <h2>$<%= formatPrice(products.price) %></h2>
-                <% } %>
-                <div class="condiciones-de-compra-true">
-                    <i class="fas fa-shield-alt"></i>
-                    <H3>Garantia <%= products.warranty %> meses</H3>
-                </div>
-                <% if (products.stock > 0) { %>
-                <div class="condiciones-de-compra-true">
-                    <i class="fas fa-check-square"></i>
-                    <h3>Stock disponible: <%= products.stock %></h3>
-                </div>
-                <% } else { %>
-                <div class="condiciones-de-compra-false">
-                    <i class="fas fa-window-close"></i>
-                    <h3>Sin stock</h3>
-                </div>
-                <% } %>
-                <div>
-                    <% if(user && Number(user.rol) === 1) { %>
-                    <div class="div-admin">
-                        <a href="/products/edit/<%=products.id%>" class="action-button-edit">EDITAR PRODUCTO</a>
-                        <form action="/products/delete/<%=products.id%>?_method=DELETE" method="POST" style="display: inline-flex">
-                            <button type="submit" class="action-button-delete">ELIMINAR</button>
-                        </form>
-                    </div>
+                <p>
+                    <% if (Number(products.discount) > 0) { %>
+                    <s class="precio-anterior">$<%= formatPrice(products.price) %></s>
+                    <span class="precio precio-oferta">$<%= formatPrice(finalPrice) %></span> <small><%= products.discount %>% off</small>
+                    <% } else { %>
+                    <span class="precio">$<%= formatPrice(products.price) %></span>
                     <% } %>
-                    <% if(user && Number(user.rol) === 2 && products.stock > 0) { %>
-                    <form action="/carrito/<%= products.id %>" method="POST" class="form-cantidad">
-                        <input type="number" name="quantity" value="1" min="1" max="<%= products.stock %>">
-                        <input type="hidden" name="redirect" value="detail">
-                        <button>Agregar al carrito</button>
+                </p>
+                <p><%= products.description %></p>
+                <ul class="detalle-datos">
+                    <% if (products.brands) { %><li><i class="fas fa-tag" aria-hidden="true"></i> <%= products.brands.name %></li><% } %>
+                    <% if (products.warranty) { %><li><i class="fas fa-shield-alt" aria-hidden="true"></i> Garantía de <%= products.warranty %> meses</li><% } %>
+                    <li><i class="fas fa-box" aria-hidden="true"></i> <%= products.stock > 0 ? `${products.stock} en stock` : 'Sin stock' %></li>
+                </ul>
+                <% if (user && Number(user.rol) === 1) { %>
+                <div class="div-admin">
+                    <a href="/products/edit/<%= products.id %>" class="action-button-edit">Editar</a>
+                    <form action="/products/delete/<%= products.id %>?_method=DELETE" method="POST" onsubmit="return confirm('¿Eliminar este producto?')">
+                        <button type="submit" class="action-button-delete">Eliminar</button>
                     </form>
-                    <% } else if (!user) { %>
-                        <a href="/login" class="boton-agregar">Inicia sesion para comprar</a>
-                    <% } %>
                 </div>
+                <% } else if (products.stock > 0) { %>
+                <form action="/carrito/<%= products.id %>" method="POST" class="form-cantidad">
+                    <input type="number" name="quantity" value="1" min="1" max="<%= products.stock %>" aria-label="Cantidad">
+                    <input type="hidden" name="redirect" value="detail">
+                    <button type="submit">Agregar al carrito</button>
+                </form>
+                <% } %>
+                <section>
+                    <h2>Especificaciones</h2>
+                    <p class="especificaciones"><%= products.specifications %></p>
+                </section>
             </div>
-            <div class="campo-imagenes">
-                <div class="campo-imagen-grande">
-                    <img src="/img/<%= products.image %>" alt="<%= products.title %>">
-                </div>
-            </div>
-        </section>
-        <section class="section-caracteristicas">
-            <h3>ESPECIFICACIONES</h3>
-            <p><%= products.specifications %></p>
-            <p><strong>Marca:</strong> <%= products.brands ? products.brands.name : '' %></p>
-            <p><strong>Categoria:</strong> <%= products.categories ? products.categories.name : '' %></p>
-        </section>
+        </div>
     </main>
-
-    <!-- FOOTER -->
     <%- include('partials/footer.ejs') %>
 </body>
 </html>
