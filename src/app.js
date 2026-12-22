@@ -18,6 +18,7 @@ const purchaseRoute = require('./routes/purchase');
 const purchaseRoutesAPI = require('./routes/api/purchaseRoutes');
 const productRoutesAPIs = require('./routes/api/productRoutes');
 const userRoutesAPIs = require('./routes/api/userRoutes');
+const apiAdminMiddleware = require('./middlewares/apiAdminMiddleware');
 const sessionUser = require('./middlewares/sessionUser');
 
 // ************ express() ************
@@ -51,13 +52,17 @@ app.use('/', userRoute);
 app.use('/', contactRoute);
 app.use('/carrito', purchaseRoute);
 app.use('/api/products', productRoutesAPIs);
-app.use('/api/users', userRoutesAPIs);
-app.use('/api/purchases', purchaseRoutesAPI);
+app.use('/api/users', apiAdminMiddleware, userRoutesAPIs);
+app.use('/api/purchases', apiAdminMiddleware, purchaseRoutesAPI);
 
 app.use((req, res) => {
     res.status(404).send('Pagina no encontrada');
 });
 
-app.listen(PORT, () => {
-    console.log(`Servidor escuchando en el puerto ${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Servidor escuchando en el puerto ${PORT}`);
+    });
+}
+
+module.exports = app;

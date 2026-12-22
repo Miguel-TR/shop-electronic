@@ -1,6 +1,14 @@
 const { check, validationResult  } = require('express-validator');
 const db = require("../database/models");
 
+const reglasClave = (campo) => check(campo)
+    .notEmpty().withMessage('Debes ingresar una contraseña')
+    .isLength({ min: 8 }).withMessage('La contraseña debe tener al menos 8 caracteres')
+    .matches(/[A-Z]/).withMessage('La contraseña debe contener al menos una letra mayúscula')
+    .matches(/[a-z]/).withMessage('La contraseña debe contener al menos una letra minúscula')
+    .matches(/\d/).withMessage('La contraseña debe contener al menos un número')
+    .matches(/[@$!%*?&]/).withMessage('La contraseña debe contener al menos un carácter especial (@, $, !, %, *, ?, &)');
+
 const inputsValues = [
     check('nombre')
         .notEmpty().withMessage('Debes ingresar tu nombre')
@@ -28,13 +36,7 @@ const inputsValues = [
             }
             return true;
         }),
-    check('password')
-        .notEmpty().withMessage('Debes ingresar una contraseña')
-        .isLength({ min: 8 }).withMessage('La contraseña debe tener al menos 8 caracteres')
-        .matches(/[A-Z]/).withMessage('La contraseña debe contener al menos una letra mayúscula')
-        .matches(/[a-z]/).withMessage('La contraseña debe contener al menos una letra minúscula')
-        .matches(/\d/).withMessage('La contraseña debe contener al menos un número')
-        .matches(/[@$!%*?&]/).withMessage('La contraseña debe contener al menos un carácter especial (@, $, !, %, *, ?, &)'),
+    reglasClave('password'),
     check('passwordConfirmation')
         .notEmpty().withMessage('Debes confirmar tu contraseña')
         .custom((value, { req }) => {
@@ -73,4 +75,4 @@ const validationErrors = ( req, res, next ) => {
         errors: errors.mapped() 
     })
 }
-module.exports = { inputsValues, validationErrors }
+module.exports = { inputsValues, validationErrors, reglasClave }

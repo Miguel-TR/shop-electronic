@@ -190,13 +190,9 @@ const controller = {
             res.status(404).send('Usuario no encontrado');
             return null;
         }
-        if (Number(user.rol) === 1) {
-            res.status(400).send('No se puede cambiar el rol de un administrador');
-            return null;
-        }
         const currentRol = Number(user.rol);
         const newRol = currentRol + delta;
-        if (newRol < 1 || newRol > 3) {
+        if (newRol < 1 || newRol > 2) {
             res.status(400).send('Rango invalido');
             return null;
         }
@@ -216,7 +212,8 @@ const controller = {
 
 };
 
-controller.renderListUpdateUp = controller.changeRol(1);
-controller.renderListUpdateDown = controller.changeRol(-1);
+// rol 1 = administrador, rol 2 = cliente: subir de rango es restar
+controller.renderListUpdateUp = controller.changeRol(-1);
+controller.renderListUpdateDown = controller.changeRol(1);
 
 module.exports = controller;

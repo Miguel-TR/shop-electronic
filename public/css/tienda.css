@@ -236,7 +236,7 @@ main .enlace-boton:hover { background: none; color: #000; }
 .list { max-width: 860px; }
 .list h3 { margin-bottom: 20px; font-size: 20px; }
 .list-li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
-.list-user-details { display: grid; grid-template-columns: 220px 60px; }
+.list-user-details { display: grid; grid-template-columns: 220px 80px; }
 .head-table { font-weight: 700; }
 .list-user-buttons { display: flex; gap: 8px; }
 .list-user-buttons button { padding: 8px 12px; font-size: 10px; }
@@ -277,7 +277,7 @@ main .enlace-boton:hover { background: none; color: #000; }
 
 @media (max-width: 520px) {
     .pie-columnas, .messageForm { grid-template-columns: 1fr; gap: 28px; }
-    .list-user-details { grid-template-columns: 180px 60px; }
+    .list-user-details { grid-template-columns: 180px 80px; }
     .item { grid-template-columns: 70px 1fr auto; gap: 12px; }
     .item > a, .item-foto { width: 70px; height: 70px; }
 }
