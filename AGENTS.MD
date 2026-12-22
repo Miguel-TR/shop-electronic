@@ -1,7 +1,7 @@
-# Shop electronic 
+# BikeJuy 
 
 ## Objetivo
-Construir y validar el MVP shop bike (aplicando revisión de código asistida por IA, tests automáticos, seguridad OWASP, documentación verificada y CI/CD.
+Construir y validar el MVP de BikeJuy, tienda de equipamiento de ciclismo (aplicando revisión de código asistida por IA, tests automáticos, seguridad OWASP, documentación verificada y CI/CD.
 
 ## Stack
 React y TypeScript (front, en `web/`), JavaScript, Node, Express, SQL (MySQL), Vitest, Testing Library y Supertest.

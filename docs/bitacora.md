@@ -12,3 +12,14 @@
 | npm instaló React 18 y 19 a la vez | Los 6 tests de componentes fallaron | Ajustar: versión fijada con `overrides` |
 | Una compra ajena respondía `403` | Regla de control de acceso de `AGENTS.md` | Ajustar: ahora responde `404` |
 | La regla de `cooperativa_id` no corresponde a esta base | La columna no existe | Ajustar: se reemplazó por el usuario autenticado |
+
+## 2026-12-21 · De Shop Electronic a BikeJuy
+
+**Hecho:** marca, categorías, textos, fotos y productos de ciclismo. El catálogo anterior se reemplazó con `db/bikejuy.sql`, con respaldo previo.
+
+**Verificación:** lint y build correctos, y 58 tests aprobados (52 del servidor y 6 de componentes). El script se ensayó en una copia de la base: con un producto vendido se frena sin cambiar nada, y se puede repetir sin duplicar datos. También se probó crear una base desde cero.
+
+| Hallazgo | Evidencia | Veredicto |
+| --- | --- | --- |
+| El panel tenía marcas y categorías escritas en la vista | `crear-producto.ejs` listaba SAMSUNG, LG, etc. | Ajustar: ahora se leen de la base |
+| Los dumps no incluían `product_purchase` | Una instalación nueva no podía registrar compras | Ajustar: se agregó `db/esquema.sql` |

@@ -7,7 +7,13 @@
     <%- include('partials/header.ejs') %>
     <main>
         <% if (portada) { %>
-        <div class="portada"><img src="/img/portada1.webp" alt="Activá tu gaming mode"></div>
+        <div class="portada">
+            <img src="/img/bike-portada.jpg" alt="Ciclista subiendo una ladera de piedras en bicicleta de montaña">
+            <div>
+                <h2>Pedaleá <span>más lejos</span></h2>
+                <p>Equipamiento para la ciudad, la ruta y la montaña.</p>
+            </div>
+        </div>
         <% } %>
         <div class="catalogo">
             <nav class="migas" aria-label="Migas de pan"><a href="/">Inicio</a> . <span aria-current="page"><%= titulo %></span></nav>

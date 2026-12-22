@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Shop Electronic
+  title: BikeJuy
   description: Contrato de los endpoints que consume el front en React.
   version: 0.1.0
 servers:
@@ -72,7 +72,7 @@ components:
       properties:
         id: { type: integer }
         titulo: { type: string }
-        imagen: { type: string, example: /img/monitorGamer-3.jpg }
+        imagen: { type: string, example: /img/bike-guantes.jpg }
         precio: { type: number }
         descuento: { type: number, description: Porcentaje }
         precioFinal: { type: integer, description: Precio con el descuento aplicado y redondeado }

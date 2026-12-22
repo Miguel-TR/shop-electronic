@@ -1,11 +1,9 @@
-# Shop Electronic
-Nuestra pagina web se enfoca en la venta de productos electronicos en especial componentes de pc, ya sea para el uso de estudios, ofimatica o gamer. Tambien se podra ver las caracteristicas de los productos y ademas encontrara informacion hacerca de las ofertas.
-
-El sitio esta destinado tanto a personas particulares como a empresas u organizaciones que requieran equipos, componentes o dispositivos electrónicos informáticos, para poder desarrollar sus actividades.
+# BikeJuy
+Tienda online de equipamiento para ciclistas: cascos, indumentaria, luces y bolsos. Empezó como Shop Electronic, un proyecto grupal de venta de componentes de PC.
 
 [Wireframe](https://drive.google.com/file/d/1IxKOAWwu2gQaN6vxJJ9Wl99Ox5_z_tOe/view?usp=drive_link)
 
-[Dashboard](https://github.com/IgnacioG04/AdminPanel)
+[Dashboard](https://github.com/Miguel-TR/AdminPanel)
 
 ## Autores
 - [@Churquina, Javier Pablo](https://github.com/javis14) : Soy de Jujuy, Argentina. Estudiante de la carrera Ingeniería Informática en la Facultad de Ingeniería de la Universidad Nacional de Jujuy. En mis ratos libres me gusta ver videos de ciencia, animales, el cosmos, y tambien ver películas. Soy fan y jugador compulsivo ocasional de Dota-2.
@@ -32,7 +30,7 @@ Aqui dejamos de muestra estas referencia de paginas ya que nos permite ver como 
 
 
 ## Desarrollo
-1. Tener MySQL activo con la base `shop_electronic` y copiar `.env.example` como `.env`.
+1. Tener MySQL activo con la base `shop_electronic` y copiar `.env.example` como `.env`. Para una base nueva, importar `db/esquema.sql` y después `db/bikejuy.sql`.
 2. `npm install` y `npm run build`.
 3. `npm run dev`: tienda en http://localhost:3030 y catálogo en React en http://localhost:3030/catalogo/.
 4. `npm run dev:web` (con el paso 3 activo): catálogo con recarga automática en http://localhost:5174/catalogo/.

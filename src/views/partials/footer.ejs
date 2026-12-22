@@ -3,27 +3,25 @@
         <div>
             <h2>Categorías</h2>
             <ul>
-                <li><a href="/products/filter/1">PC de escritorio</a></li>
-                <li><a href="/products/filter/2">Notebooks</a></li>
-                <li><a href="/products/filter/3">Consolas</a></li>
-                <li><a href="/products/filter/4">Periféricos</a></li>
+                <% categoriasTienda.forEach(({ id, nombre }) => { %><li><a href="/products/filter/<%= id %>"><%= nombre %></a></li><% }) %>
             </ul>
         </div>
         <div>
-            <h2>Shop Electronic</h2>
+            <h2>BikeJuy</h2>
             <ul>
                 <li><a href="/about">Sobre nosotros</a></li>
                 <li><a href="/contact">Contacto</a></li>
                 <li><a href="/carrito">Mi carrito</a></li>
+                <li><a href="/creditos">Créditos de las fotos</a></li>
             </ul>
         </div>
         <div>
             <h2>Seguinos</h2>
             <ul>
-                <li><i class="fab fa-facebook-f" aria-hidden="true"></i> Shop-Electronic</li>
-                <li><i class="fab fa-instagram" aria-hidden="true"></i> Shop_Electronic</li>
+                <li><i class="fab fa-facebook-f" aria-hidden="true"></i> BikeJuy</li>
+                <li><i class="fab fa-instagram" aria-hidden="true"></i> BikeJuy</li>
             </ul>
         </div>
     </div>
-    <p class="pie-legal">Copyright © <%= new Date().getFullYear() %> SHOP ELECTRONIC</p>
+    <p class="pie-legal">Copyright © <%= new Date().getFullYear() %> BIKEJUY</p>
 </footer>

@@ -39,7 +39,7 @@ export function Encabezado() {
                     <button type="submit" aria-label="Buscar"><i className="fas fa-search" aria-hidden="true" /></button>
                     <input type="search" name="busqueda" maxLength={100} placeholder="Buscar" aria-label="Buscar productos" defaultValue={busqueda} />
                 </form>
-                <a href="/catalogo/" className={estilos.logo}>Shop Electronic</a>
+                <a href="/catalogo/" className={estilos.logo}>Bike<span>Juy</span></a>
                 <div className={estilos.cuenta}>
                     <a href={usuario ? '/userDetail/' : '/login'} aria-label={usuario ? 'Mi cuenta' : 'Ingresar'}>
                         <i className="far fa-user" aria-hidden="true" /> <span>{usuario?.nombre ?? 'Ingresá'}</span>

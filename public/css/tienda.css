@@ -1,6 +1,7 @@
 :root {
     --texto: #000;
     --fondo: #fff;
+    --acento: #c6f135;
     --suave: #666;
     --borde: #ddd;
     --foto: #f4f4f4;
@@ -105,6 +106,12 @@ main .action-button-delete:hover { background: #fdf2f2; }
 .menu { display: none; }
 
 /* Catalogo */
+.portada { position: relative; color: #fff; }
+.portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #000b, #0000 70%); }
+.portada div { position: absolute; z-index: 1; left: max(20px, 5vw); top: 50%; transform: translateY(-50%); max-width: 60%; }
+.portada h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(38px, 7vw, 92px); font-weight: 400; line-height: 1; }
+.portada h2 span, .logo span { color: var(--acento); }
+.portada p { font-size: clamp(13px, 1.5vw, 18px); }
 .portada img { display: block; width: 100%; max-height: 460px; object-fit: cover; }
 .catalogo { max-width: var(--ancho); margin: auto; padding: 24px 16px 60px; }
 .migas { font-size: 12px; color: var(--suave); }
@@ -272,7 +279,9 @@ main .enlace-boton:hover { background: none; color: #000; }
     .filtros > summary { margin: 0; padding: 10px; border: 1px solid #777; border-radius: 4px; font-size: 13px; text-align: center; cursor: pointer; }
     .filtros[open] > summary { margin-bottom: 20px; }
     .grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 10px; }
-    .portada img { min-height: 160px; }
+    .portada img { min-height: 260px; }
+    .portada::after { background: linear-gradient(#0000 25%, #000d); }
+    .portada div { top: auto; bottom: 18px; transform: none; max-width: 90%; }
 }
 
 @media (max-width: 520px) {

@@ -1,6 +1,7 @@
 .encabezado { position: sticky; top: 0; z-index: 10; background: #000; color: #fff; }
 .fila { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; max-width: 1440px; margin: auto; padding: 16px 20px 10px; }
 .logo { font-family: 'Bebas Neue', sans-serif; font-size: 44px; line-height: 1; letter-spacing: 1px; white-space: nowrap; }
+.logo span { color: #c6f135; }
 .logo:hover { text-decoration: none; }
 .buscador { display: flex; max-width: 260px; border-bottom: 1px solid #777; }
 .buscador:focus-within { border-color: #fff; }

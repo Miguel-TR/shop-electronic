@@ -159,3 +159,22 @@ describe('detalle de compra', () => {
         await (await ingresar(2)).get('/carrito/9').expect(404);
     });
 });
+
+describe('formulario de productos', () => {
+    beforeEach(() => {
+        vi.spyOn(db.Brand, 'findAll').mockResolvedValue([{ id: 7, name: 'Marca nueva' }]);
+        vi.spyOn(db.Category, 'findAll').mockResolvedValue([{ id: 1, name: 'Cascos' }]);
+    });
+
+    it('lista las marcas y categorias de la base', async () => {
+        const { text } = await (await ingresar(1)).get('/products/create').expect(200);
+        expect(text).toMatch(/<option value="7"\s*>Marca nueva</);
+        expect(text).toMatch(/<option value="1"\s*>Cascos</);
+    });
+
+    it('conserva lo elegido cuando hay errores', async () => {
+        const { text } = await (await ingresar(1)).post('/products/create').field({ title: 'x', brand: '7' }).expect(422);
+        expect(text).toContain('<option value="7" selected>Marca nueva</option>');
+        expect(text).toContain('El titulo debe tener al menos 5 caracteres');
+    });
+});

@@ -44,6 +44,8 @@ app.use(session({
 }));
 app.use(sessionUser);
 
+app.locals.categoriasTienda = ['Cascos', 'Indumentaria', 'Luces', 'Bolsos'].map((nombre, i) => ({ id: i + 1, nombre }));
+
 // TEMPLATE ENGINE
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, './views'));

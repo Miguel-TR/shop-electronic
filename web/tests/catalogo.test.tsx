@@ -46,7 +46,7 @@ describe('catálogo', () => {
     it('pide los filtros de la URL y muestra el título de la categoría', async () => {
         const pedidos = abrir({ ruta: '/catalogo/?categoria=4&marca=2&orden=nombre' });
         expect(await screen.findByRole('checkbox', { name: /LG/ })).toBeChecked();
-        expect(screen.getByRole('heading', { level: 1, name: 'Periféricos' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 1, name: 'Bolsos' })).toBeInTheDocument();
         expect(pedidos).toEqual(['/api/productos?categoria=4&marca=2&orden=nombre']);
     });
 

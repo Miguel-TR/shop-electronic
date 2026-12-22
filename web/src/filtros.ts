@@ -3,10 +3,10 @@ import type { Filtros } from './tipos';
 export const ORDEN_INICIAL = 'destacado';
 
 export const CATEGORIAS = [
-    { id: '1', nombre: 'PC de escritorio' },
-    { id: '2', nombre: 'Notebooks' },
-    { id: '3', nombre: 'Consolas' },
-    { id: '4', nombre: 'Periféricos' }
+    { id: '1', nombre: 'Cascos' },
+    { id: '2', nombre: 'Indumentaria' },
+    { id: '3', nombre: 'Luces' },
+    { id: '4', nombre: 'Bolsos' }
 ];
 
 export function leerParametros(busqueda: string): Filtros {

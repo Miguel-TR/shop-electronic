@@ -1,5 +1,6 @@
 const { check, validationResult } = require('express-validator');
 const db = require("../database/models");
+const { opcionesProducto } = require('../services/opciones');
 const descartarImagen = require('./descartarImagen');
 
 const validations = [
@@ -30,7 +31,7 @@ const validations = [
         }),
 ];
 
-const validationErrors = (req, res, next) => {
+const validationErrors = async (req, res, next) => {
     const errors = validationResult(req);
 
     if (errors.isEmpty()) {
@@ -38,32 +39,20 @@ const validationErrors = (req, res, next) => {
     }
     descartarImagen(req);
 
-    const data = {
-        title: req.method === 'PUT' ? 'Editar producto' : 'Crear producto',
-        user: req.session.userLogin,
-        errors: errors.mapped(),
-        old: req.body,
-        product: null
-    };
-
-    if (req.method !== 'PUT') {
-        return res.status(422).render('crear-producto', data);
+    try {
+        const data = { user: req.session.userLogin, errors: errors.mapped(), old: req.body, ...await opcionesProducto() };
+        if (req.method !== 'PUT') {
+            return res.status(422).render('crear-producto', { ...data, title: 'Crear producto' });
+        }
+        const product = await db.Product.findByPk(req.params.id);
+        if (!product) {
+            return res.status(404).send('Producto no encontrado');
+        }
+        res.status(422).render('editar-producto', { ...data, title: 'Editar producto', product, idFound: product });
+    } catch (error) {
+        console.error(error);
+        res.status(500).send('Error al cargar el formulario');
     }
-
-    db.Product.findByPk(req.params.id, { include: ['brands', 'categories'] })
-        .then(product => {
-            if (!product) {
-                return res.status(404).send('Producto no encontrado');
-            }
-            res.status(422).render('editar-producto', {
-                ...data,
-                idFound: product,
-                brandName: product.brands ? product.brands.name : '',
-                categoryName: product.categories ? product.categories.name : '',
-                product
-            });
-        })
-        .catch(() => res.status(500).send('Error al cargar el producto'));
 };
 
 module.exports = { validations, validationErrors };

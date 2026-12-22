@@ -4,6 +4,7 @@ const { Op } = require('sequelize');
 const Products = db.Product;
 const Categories = db.Category;
 const { precioFinal, leerFiltros, aplicarFiltros, contarMarcas } = require('../services/catalogo');
+const { opcionesProducto } = require('../services/opciones');
 
 const user = (req) => req.session.userLogin || null;
 
@@ -80,14 +81,19 @@ const controller = {
 		}
 	},
 
-	create: (req, res) => {
-		res.render('crear-producto', {
-			title: 'Crear producto',
-			user: user(req),
-			old: {},
-			errors: {},
-			product: null
-		});
+	create: async (req, res) => {
+		try {
+			res.render('crear-producto', {
+				title: 'Crear producto',
+				user: user(req),
+				old: {},
+				errors: {},
+				...await opcionesProducto()
+			});
+		} catch (error) {
+			console.error(error);
+			res.status(500).send('Error al cargar el formulario');
+		}
 	},
 
 	store: (req, res) => {
@@ -146,8 +152,7 @@ const controller = {
 				errors: {},
 				product,
 				idFound: product,
-				brandName: product.brands ? product.brands.name : '',
-				categoryName: product.categories ? product.categories.name : ''
+				...await opcionesProducto()
 			});
 		} catch (error) {
 			console.error(error);

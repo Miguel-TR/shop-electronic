@@ -29,20 +29,9 @@
           <div class="campo-info">
             <label for="brand" class="label-selector">Marca del producto</label>
             <select id="brand" name="brand" class="brand">
-              <option value="1" <%= old.brand == 1 ? 'selected' : '' %>>SAMSUNG</option>
-              <option value="2" <%= old.brand == 2 ? 'selected' : '' %>>LG</option>
-              <option value="3" <%= old.brand == 3 ? 'selected' : '' %>>HYPERX</option>
-              <option value="4" <%= old.brand == 4 ? 'selected' : '' %>>AMD</option>
-              <option value="5" <%= old.brand == 5 ? 'selected' : '' %>>INTEL</option>
-              <option value="6" <%= old.brand == 6 ? 'selected' : '' %>>GIGABYTE</option>
-              <option value="7" <%= old.brand == 7 ? 'selected' : '' %>>ASUS</option>
-              <option value="8" <%= old.brand == 8 ? 'selected' : '' %>>LENOVO</option>
-              <option value="9" <%= old.brand == 9 ? 'selected' : '' %>>ACER</option>
-              <option value="10" <%= old.brand == 10 ? 'selected' : '' %>>REDRAGON</option>
-              <option value="11" <%= old.brand == 11 ? 'selected' : '' %>>LOGITECH</option>
-              <option value="12" <%= old.brand == 12 ? 'selected' : '' %>>SONY</option>
-              <option value="13" <%= old.brand == 13 ? 'selected' : '' %>>MICROSOFT</option>
-              <option value="14" <%= old.brand == 14 ? 'selected' : '' %>>NINTENDO</option>
+              <% marcas.forEach(({ id, name }) => { %>
+              <option value="<%= id %>" <%= old.brand == id ? 'selected' : '' %>><%= name %></option>
+              <% }) %>
             </select>
           </div>
           <div class="campo-info">
@@ -64,10 +53,9 @@
           <div class="campo-info">
             <label for="category" class="label-selector">Categoría del producto</label>
             <select id="category" name="category" class="category">
-              <option value="1" <%= old.category == 1 ? 'selected' : '' %>>PC DESKTOP</option>
-              <option value="2" <%= old.category == 2 ? 'selected' : '' %>>PC PORTATIL</option>
-              <option value="3" <%= old.category == 3 ? 'selected' : '' %>>CONSOLA</option>
-              <option value="4" <%= old.category == 4 ? 'selected' : '' %>>PERIFERICO</option>
+              <% categorias.forEach(({ id, name }) => { %>
+              <option value="<%= id %>" <%= old.category == id ? 'selected' : '' %>><%= name %></option>
+              <% }) %>
             </select>
           </div>
           <div class="campo-info">
