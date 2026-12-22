@@ -30,4 +30,11 @@
 - **Cambia:** el encabezado y los avisos de sesión de React llevan a las pantallas nuevas.
 - **Cambia:** las fotos de perfil aceptan hasta 5 MB, también en EJS, y cada ingreso crea una sesión nueva.
 - **No cambia:** las pantallas EJS, que comparten la sesión, ni la base de datos.
-- **Riesgo:** falta limitar los intentos de ingreso y anular "Recordarme" al cambiar la clave. Conviene resolverlo antes de publicar la tienda.
+
+## Seguridad del ingreso
+
+- **Cambia:** después de 5 intentos fallidos por cuenta e IP, o 30 por IP, el ingreso responde `429` durante un máximo de 15 minutos.
+- **Cambia:** al cambiar la clave se cierran las sesiones de los demás dispositivos.
+- **Cambia:** cambiar el email ya no anula "Recordarme", porque la cookie dejó de guardarlo.
+- **Al actualizar:** quienes usaban "Recordarme" tienen que ingresar una vez más.
+- **Riesgo:** los intentos se guardan en memoria y se pierden al reiniciar. Detrás de un proxy hay que configurar `trust proxy`; si no, todos los clientes comparten el límite por IP.

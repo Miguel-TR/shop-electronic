@@ -159,6 +159,13 @@ paths:
         '200': { $ref: '#/components/responses/Sesion' }
         '400': { $ref: '#/components/responses/Error' }
         '401': { $ref: '#/components/responses/Error' }
+        '429':
+          description: Demasiados intentos (5 por cuenta e IP, o 30 por IP, cada 15 minutos)
+          headers:
+            Retry-After: { description: Segundos de espera, schema: { type: integer } }
+          content:
+            application/json:
+              schema: { type: object, required: [error], properties: { error: { type: string } } }
         '500': { $ref: '#/components/responses/Error' }
     delete:
       summary: Cierra la sesión
@@ -210,7 +217,7 @@ paths:
         '500': { $ref: '#/components/responses/Error' }
   /api/perfil/clave:
     put:
-      summary: Cambia la contraseña propia
+      summary: Cambia la contraseña propia y cierra las demás sesiones
       requestBody:
         required: true
         content:

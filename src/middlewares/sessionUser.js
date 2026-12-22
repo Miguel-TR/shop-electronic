@@ -1,19 +1,20 @@
 const db = require('../database/models');
+const { buscarRecordado, iniciarSesion } = require('../services/sesion');
 
 async function sessionUser(req, res, next) {
     try {
         if (req.session.userLogin && req.session.userLogin.id) {
             const user = await db.User.findByPk(req.session.userLogin.id);
-            if (user) {
+            if (user && user.password_user === req.session.userLogin.password_user) {
                 req.session.userLogin = user;
             } else {
                 delete req.session.userLogin;
             }
         }
         if (req.signedCookies.user && !req.session.userLogin) {
-            const user = await db.User.findOne({ where: { email: req.signedCookies.user } });
+            const user = await buscarRecordado(req.signedCookies.user);
             if (user) {
-                req.session.userLogin = user;
+                await iniciarSesion(req, user);
             }
         }
     } catch (error) {

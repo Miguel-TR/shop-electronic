@@ -60,6 +60,10 @@ async function actualizarPerfil(id, formulario, archivo) {
     return datos.buscarPorId(id);
 }
 
-const cambiarClave = (id, clave) => datos.actualizar(id, { password_user: hashSync(clave, 10) });
+async function cambiarClave(id, clave) {
+    const hash = hashSync(clave, 10);
+    await datos.actualizar(id, { password_user: hash });
+    return hash;
+}
 
 module.exports = { aPerfil, verificarCredenciales, registrar, actualizarPerfil, cambiarClave };

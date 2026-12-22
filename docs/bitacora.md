@@ -49,5 +49,17 @@
 | Las imágenes de perfil no tenían límite de tamaño | `userAvatar.js` sin `limits` | Ajustar: máximo 5 MB |
 | Un campo enviado como lista podía llegar a la consulta | `isEmail` valida cada elemento de la lista | Ajustar: se exige texto |
 | El login en EJS revela si un email está registrado | `validateLogin.js` responde mensajes distintos | Ajustar: resuelto en la API; EJS se retira en la etapa 5 |
-| No hay límite de intentos de ingreso | Ni la API ni EJS cuentan los fallos | Ajustar: pendiente |
-| Cambiar la clave no anula "Recordarme" en otros dispositivos | La cookie solo guarda el email firmado | Ajustar: pendiente |
+| No hay límite de intentos de ingreso | Ni la API ni EJS cuentan los fallos | Ajustar: resuelto en la entrada siguiente |
+| Cambiar la clave no anula "Recordarme" en otros dispositivos | La cookie solo guarda el email firmado | Ajustar: resuelto en la entrada siguiente |
+
+## 2026-12-22 · Seguridad del ingreso
+
+**Hecho:** límite de intentos de ingreso y cierre de los demás dispositivos al cambiar la clave, en React y en EJS, sin dependencias nuevas.
+
+**Verificación:** lint y build correctos, y 147 tests aprobados (118 del servidor y 29 de componentes). `tests/seguridad.test.mjs` cubre bloqueo, liberación a los 15 minutos, pedidos simultáneos, límite por IP, vencimiento de la cookie y cierre de otras sesiones.
+
+| Hallazgo | Evidencia | Veredicto |
+| --- | --- | --- |
+| Contar solo los fallos deja pasar pedidos simultáneos | La clave se verifica después de consultar la base | Ajustar: se cuenta antes de verificar |
+| Al cambiar la clave en EJS, la sesión guardaba otro hash | `renderUpdatePass` llamaba dos veces a `hashSync` | Ajustar: se calcula una vez |
+| "Recordarme" no vencía en el servidor | El plazo solo estaba en el navegador | Ajustar: la cookie firmada incluye el vencimiento |

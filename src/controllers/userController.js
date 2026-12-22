@@ -1,6 +1,7 @@
 const { hashSync, compareSync } = require('bcryptjs');
 const db = require("../database/models");
-const { iniciarSesion, recordar } = require('../services/sesion');
+const { iniciarSesion, recordar, renovarClave } = require('../services/sesion');
+const { olvidarIntentos } = require('../services/intentos');
 
 const controller = {
   search: (req, res) => {
@@ -66,6 +67,7 @@ const controller = {
         }
         const destino = req.session.returnTo || '/';
         await iniciarSesion(req, user);
+        olvidarIntentos(req.ip, email);
         if (remember) {
           recordar(res, user);
         }
@@ -117,7 +119,6 @@ const controller = {
   },
 
   renderUpdate: (req, res) => {
-    const emailAnterior = req.session.userLogin.email;
     let updateData = {
       firstName: req.body.nombre,
       lastName: req.body.apellido,
@@ -134,9 +135,6 @@ const controller = {
     })
       .then(() => db.User.findByPk(req.session.userLogin.id))
       .then(user => {
-        if (user.email !== emailAnterior) {
-          res.clearCookie('user');
-        }
         req.session.userLogin = user;
         res.redirect("/userDetail/");
       })
@@ -158,15 +156,16 @@ const controller = {
   },
 
   renderUpdatePass: (req, res) => {
+    const hash = hashSync(req.body.passwordNew, 10);
     db.User.update({
-      password_user: hashSync(req.body.passwordNew, 10)
+      password_user: hash
     }, {
       where: {
         id: req.session.userLogin.id
       }
     })
       .then(() => {
-        req.session.userLogin.password_user = hashSync(req.body.passwordNew, 10);
+        renovarClave(req, res, hash);
         res.redirect("/userDetail/");
       })
       .catch(error => {

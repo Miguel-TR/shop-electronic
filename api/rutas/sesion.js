@@ -1,5 +1,7 @@
 const express = require('express');
 const { iniciarSesion, recordar } = require('../../src/services/sesion');
+const { olvidarIntentos } = require('../../src/services/intentos');
+const limitarIngresos = require('../../src/middlewares/limitarIngresos');
 const { verificarCredenciales } = require('../servicios/usuarios');
 const responder = require('./responder');
 
@@ -17,9 +19,10 @@ router.use((req, res, next) => {
 
 router.get('/', (req, res) => res.json(aSesion(res.locals.user, res.locals.cantidadCarrito)));
 
-router.post('/', responder('No pudimos iniciar la sesion', async (req, res) => {
+router.post('/', limitarIngresos((req, res, error) => res.json({ error })), responder('No pudimos iniciar la sesion', async (req, res) => {
     const usuario = await verificarCredenciales(req.body);
     await iniciarSesion(req, usuario);
+    olvidarIntentos(req.ip, req.body.email);
     if (req.body.recordarme === true) {
         recordar(res, usuario);
     }

@@ -8,12 +8,17 @@ const upload =  require('../middlewares/userAvatar');
 const { validacionesPerfil, erroresPerfil } = require('../middlewares/validateProfile');
 const { validacionesClave, erroresClave } = require('../middlewares/validatePassword');
 const { inputsValuesLogin, validationErrorsLogin } = require('../middlewares/validateLogin');
+const limitarIngresos = require('../middlewares/limitarIngresos');
+
+const limite = limitarIngresos((req, res, mensaje) => res.render('login', {
+    title: 'Iniciar Sesion', old: { email: req.body.email }, errors: { email: { msg: mensaje } }
+}));
 
 router.get('/search', userController.search);
 router.get('/login', userController.renderLogin);
 router.get('/register/', userController.createUser);
 router.post('/register', upload.single('img'), inputsValues, validationErrors, userController.storeUser);
-router.post('/login', inputsValuesLogin, validationErrorsLogin, userController.loginProcess);
+router.post('/login', limite, inputsValuesLogin, validationErrorsLogin, userController.loginProcess);
 router.post('/user/:email', userController.logOut);
 router.get('/user/:email', guestMiddleware, userController.renderProfile);
 router.get('/userDetail/', guestMiddleware, userController.renderDetail);

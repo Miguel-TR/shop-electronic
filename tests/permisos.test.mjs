@@ -133,11 +133,6 @@ describe('edicion del perfil', () => {
         expect(respuesta.text).toContain('La imagen debe ser un archivo válido');
         await vi.waitFor(() => expect(readdirSync(carpeta)).toEqual(antes));
     });
-
-    it('olvida la cookie de recordarme si cambia el email', async () => {
-        const respuesta = await editar(await ingresar(2), { email: 'nuevo@prueba.com' }).expect(302);
-        expect(respuesta.headers['set-cookie'].join()).toContain('user=;');
-    });
 });
 
 describe('acceso del dashboard', () => {

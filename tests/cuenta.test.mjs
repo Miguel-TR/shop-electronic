@@ -127,12 +127,11 @@ describe('/api/perfil', () => {
         expect((await (await ingresar()).get('/api/perfil').expect(200)).body).toEqual(PERFIL);
     });
 
-    it('guarda solo los datos propios, con imagen, y olvida la cookie al cambiar el email', async () => {
+    it('guarda solo los datos propios y su imagen', async () => {
         const agente = await ingresar();
         const respuesta = await agente.put('/api/perfil').field({ ...DATOS, id: '2', rol: '1' }).attach('img', Buffer.from('x'), 'yo.png').expect(200);
         unlinkSync(new URL(usuarios[0].avatar, CARPETA));
         expect(respuesta.body).toEqual({ ...DATOS, imagen: expect.stringMatching(/^\/img\/user\/user-\d+\.png$/) });
-        expect(cookie(respuesta, 'user')).toContain('user=;');
         expect(usuarios[0]).toMatchObject({ firstName: 'Ana', rol: '2' });
         expect(usuarios[1].firstName).toBe('Usuario2');
     });
