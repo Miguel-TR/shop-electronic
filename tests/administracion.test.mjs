@@ -42,6 +42,9 @@ const ejecutar = async (sql, { bind }) => {
     if (/FROM purchases c/.test(sql)) {
         return compras.filter((c) => (bind[0] === null || c.id_user === bind[0]) && (bind[1] === null || c.estado === bind[1]));
     }
+    if (/FROM products WHERE id IN/.test(sql)) {
+        return productos.filter((p) => bind.includes(p.id));
+    }
     if (/FOR UPDATE/.test(sql)) {
         return compras.filter((c) => c.id === bind[0]);
     }
@@ -145,7 +148,7 @@ describe('usuarios', () => {
 
 describe('productos', () => {
     const enviar = async (metodo, ruta, datos = {}, archivo = 'foto.PNG') => {
-        const pedido = (await ingresar(1))[metodo](ruta).field({ ...FORMULARIO, ...datos });
+        const pedido = (await ingresar(1))[metodo](ruta).field({ ...FORMULARIO, ...(metodo === 'put' && { stockVisto: '4' }), ...datos });
         return archivo ? pedido.attach('img', Buffer.from('x'), archivo) : pedido;
     };
 
@@ -179,6 +182,18 @@ describe('productos', () => {
         expect(Object.keys(body.campos)).toEqual([campo]);
         expect(escrituras).toEqual([]);
         await vi.waitFor(() => expect(subidos()).toEqual(antes));
+    });
+
+    it('al editar no pisa las ventas hechas mientras tanto', async () => {
+        productos = [{ ...FILA, stock: 3 }];
+        expect((await enviar('put', '/api/productos/5', { stock: '4' }, null)).status).toBe(200);
+        expect(escrituras[0][0]).not.toContain('stock =');
+        const { status, body } = await enviar('put', '/api/productos/5', { stock: '10' }, null);
+        expect(status).toBe(409);
+        expect(body.error).toContain('ahora hay 3');
+        expect((await enviar('put', '/api/productos/5', { stock: '10', stockVisto: '3' }, null)).status).toBe(200);
+        expect((await enviar('put', '/api/productos/5', { stockVisto: '' }, null)).status).toBe(400);
+        expect(escrituras).toHaveLength(2);
     });
 
     it('responde 409 si el titulo se repite', async () => {

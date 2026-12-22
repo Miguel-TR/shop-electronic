@@ -55,6 +55,7 @@ export function FormularioProducto({ id }: Props) {
                     <Campo name="stock" etiqueta="Stock" type="number" required min={0} max={1000000} defaultValue={producto?.stock} error={errores.stock} ayuda="Con 0 se muestra como sin stock." />
                     <Campo name="warranty" etiqueta="Garantía en meses (opcional)" type="number" min={0} max={999} defaultValue={producto?.garantia ?? ''} error={errores.warranty} />
                     <CampoLargo name="specifications" etiqueta="Especificaciones" required maxLength={5000} rows={5} defaultValue={producto?.especificaciones} error={errores.specifications} />
+                    {producto && <input type="hidden" name="stockVisto" value={producto.stock} />}
                     {producto && <img className={estilos.vista} src={producto.imagen} alt={`Foto actual de ${producto.titulo}`} />}
                     <Campo
                         name="img" etiqueta={id ? 'Cambiar la foto (opcional)' : 'Foto'} type="file" accept=".jpg,.jpeg,.png,.gif,.webp" required={!id}

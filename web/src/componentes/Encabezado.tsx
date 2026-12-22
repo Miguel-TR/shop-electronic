@@ -24,7 +24,7 @@ export function Encabezado() {
             ]
             : [
                 ...(usuario ? [{ href: '/catalogo/compras', texto: 'Mis compras', actual: false }] : []),
-                { href: '/about', texto: 'Sobre nosotros', actual: false }, { href: '/contact', texto: 'Contacto', actual: false }
+                { href: '/catalogo/nosotros', texto: 'Sobre nosotros', actual: false }, { href: '/catalogo/contacto', texto: 'Contacto', actual: false }
             ])
     ];
     const lista = (

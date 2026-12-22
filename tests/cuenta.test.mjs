@@ -52,7 +52,7 @@ afterAll(() => vi.restoreAllMocks());
 describe('/api/sesion', () => {
     it('ingresa con un id de sesion nuevo y sale', async () => {
         const agente = request.agent(app);
-        const antes = cookie(await agente.get('/login?volver=/catalogo/'), 'connect.sid');
+        const antes = cookie(await entrar(agente).expect(200), 'connect.sid');
         const respuesta = await entrar(agente).expect(200);
         expect(respuesta.body).toEqual({ usuario: { nombre: 'Usuario1', esAdmin: false }, cantidadCarrito: 0 });
         expect(cookie(respuesta, 'connect.sid').split(';')[0]).not.toBe(antes.split(';')[0]);

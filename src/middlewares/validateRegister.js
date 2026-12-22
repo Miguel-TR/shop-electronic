@@ -1,6 +1,5 @@
-const { check, validationResult  } = require('express-validator');
+const { check } = require('express-validator');
 const db = require("../database/models");
-const descartarImagen = require('./descartarImagen');
 
 const EMAIL_REPETIDO = 'Este correo electrónico ya está registrado';
 
@@ -68,18 +67,4 @@ const inputsValues = [
         })
 ];
 
-const validationErrors = ( req, res, next ) => {
-    const errors = validationResult(req);
-
-    if(errors.isEmpty()){
-        return next()
-    }
-    descartarImagen(req);
-
-    res.render('register', {
-        old: req.body,
-        title: 'Crear Cuenta',
-        errors: errors.mapped() 
-    })
-}
-module.exports = { inputsValues, validationErrors, reglasClave, reglasPerfil, EMAIL_REPETIDO }
+module.exports = { inputsValues, reglasClave, reglasPerfil, EMAIL_REPETIDO };

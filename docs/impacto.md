@@ -47,3 +47,10 @@
 - **No cambia:** `/api/products`, `/api/users` ni `/api/purchases`, que usa el dashboard.
 - **Datos:** las compras anteriores quedan como "pendiente" y hay que actualizarlas a mano.
 - **Riesgo:** si un administrador edita un producto mientras alguien lo compra, el stock guardado puede quedar desactualizado.
+
+## Etapa 5: retiro de EJS
+
+- **Cambia:** `/` y las direcciones anteriores redirigen a `/catalogo/`. Los formularios anteriores ya no existen.
+- **Cambia:** hay que ejecutar `npm run build` antes de iniciar el servidor; sin el build no hay tienda.
+- **Cambia:** `PUT /api/productos/:id` exige `stockVisto`.
+- **No cambia:** `/api/products`, `/api/users` ni `/api/purchases`, que siguen hasta adaptar el dashboard. La base tampoco cambia.

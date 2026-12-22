@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const datos = require('../data/productos');
+const { enTransaccion } = require('../data/compras');
 const { precioFinal, leerFiltros, aplicarFiltros, contarMarcas } = require('../../src/services/catalogo');
 const { TITULO_REPETIDO } = require('../../src/middlewares/validationProductRegister');
 const { opcionesProducto } = require('../../src/services/opciones');
@@ -83,12 +84,28 @@ function borrarFoto({ imagen }) {
     }
 }
 
+// si se vendio algo desde que se abrio el formulario, guardar el stock pisaria esa venta
+function actualizar(id, fila, stockVisto) {
+    return enTransaccion(async (transaccion) => {
+        const [actual] = await datos.bloquearPorIds([id], transaccion);
+        if (!actual) {
+            throw new ErrorPedido(404, 'Producto no encontrado');
+        }
+        const stock = actual.stock || 0;
+        const cambiaStock = fila.stock !== stockVisto;
+        if (cambiaStock && stock !== stockVisto) {
+            throw new ErrorPedido(409, `El stock cambio mientras editabas: ahora hay ${stock}. Volve a abrir la edicion.`);
+        }
+        await datos.actualizarProducto(id, { ...fila, stock: cambiaStock ? fila.stock : undefined }, transaccion);
+    });
+}
+
 async function guardarProducto(id, formulario, archivo) {
     const anterior = id && await obtenerProducto(id);
     try {
         const fila = aFila(formulario, archivo);
         if (id) {
-            await datos.actualizarProducto(id, fila);
+            await actualizar(id, fila, Number(formulario.stockVisto));
             if (archivo) {
                 borrarFoto(anterior);
             }

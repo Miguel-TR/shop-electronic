@@ -1,4 +1,4 @@
-const { body, validationResult } = require('express-validator');
+const { body } = require('express-validator');
 const { compareSync } = require('bcryptjs');
 const { reglasClave } = require('./validateRegister');
 
@@ -17,16 +17,4 @@ const validacionesClave = [
         .withMessage('La contraseña no coincide')
 ];
 
-const erroresClave = (req, res, next) => {
-    const errors = validationResult(req);
-    if (errors.isEmpty()) {
-        return next();
-    }
-    res.status(400).render('edit-user-pass', {
-        title: 'Cambiar contraseña',
-        user: req.session.userLogin,
-        errors: errors.mapped()
-    });
-};
-
-module.exports = { validacionesClave, erroresClave };
+module.exports = { validacionesClave };

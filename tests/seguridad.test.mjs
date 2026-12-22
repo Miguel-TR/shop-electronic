@@ -67,14 +67,12 @@ describe('recordarme', () => {
     });
 });
 
-describe.each([
-    ['la API', (agente, datos) => agente.put('/api/perfil/clave').send(datos).expect(200)],
-    ['la pantalla EJS', (agente, datos) => agente.put('/editUserPass/').type('form').send(datos).expect(302)]
-])('cambiar la clave desde %s', (_origen, cambiar) => {
+describe('cambiar la clave', () => {
     it('cierra los demas dispositivos y conserva el actual', async () => {
         const actual = await recordado();
         const otro = await recordado();
-        const respuesta = await cambiar(actual.agente, { passwordOld: CLAVE, passwordNew: NUEVA, passwordConfirmation: NUEVA });
+        const respuesta = await actual.agente.put('/api/perfil/clave')
+            .send({ passwordOld: CLAVE, passwordNew: NUEVA, passwordConfirmation: NUEVA }).expect(200);
         await otro.agente.get('/api/perfil').expect(401);
         expect(await conCookie(otro.cookie)).toBeNull();
         await actual.agente.get('/api/perfil').expect(200);
@@ -89,13 +87,12 @@ describe('limite de intentos', () => {
         }
     };
 
-    it('bloquea al sexto intento, tambien con la clave correcta y en EJS, y se libera a los 15 minutos', async () => {
+    it('bloquea al sexto intento, tambien con la clave correcta, y se libera a los 15 minutos', async () => {
         await fallar(5);
         const { body, headers } = await entrar(request(app)).expect(429);
         expect(body).toEqual({ error: expect.stringContaining('15 minutos') });
         expect(Number(headers['retry-after'])).toBeGreaterThan(0);
-        const ejs = await request(app).post('/login').type('form').send({ email: usuario.email.toUpperCase(), password: CLAVE }).expect(429);
-        expect(ejs.text).toContain('Demasiados intentos');
+        await entrar(request(app), { email: usuario.email.toUpperCase() }).expect(429);
         adelantar(15 * MINUTO + 1);
         await entrar(request(app)).expect(200);
     });

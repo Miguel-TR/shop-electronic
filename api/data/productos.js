@@ -65,11 +65,11 @@ async function crearProducto(producto) {
     return id;
 }
 
-function actualizarProducto(id, producto) {
+function actualizarProducto(id, producto, transaction) {
     const columnas = COLUMNAS.filter((columna) => producto[columna] !== undefined);
     return sequelize.query(
         `UPDATE products SET ${columnas.map((columna, i) => `${columna} = $${i + 1}`).join(', ')} WHERE id = $${columnas.length + 1}`,
-        { bind: [...columnas.map((columna) => producto[columna]), id], type: sequelize.QueryTypes.UPDATE }
+        { bind: [...columnas.map((columna) => producto[columna]), id], type: sequelize.QueryTypes.UPDATE, transaction }
     );
 }
 

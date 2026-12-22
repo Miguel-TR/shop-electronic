@@ -19,6 +19,7 @@ export function Catalogo() {
     const { filtros, productos, marcas, estado, error } = useSelectorTienda((tienda) => tienda.catalogo);
     const esAdmin = useSelectorTienda((tienda) => tienda.sesion.usuario?.esAdmin ?? false);
     const titulo = tituloCatalogo(filtros);
+    const esPortada = escribirParametros(filtros) === '';
 
     useEffect(() => {
         const pedido = despachar(cargarCatalogo(filtros));
@@ -39,6 +40,15 @@ export function Catalogo() {
 
     return (
         <main className={estilos.catalogo}>
+            {esPortada && (
+                <div className={estilos.portada}>
+                    <img src="/img/bike-portada.jpg" alt="Ciclista subiendo una ladera de piedras en bicicleta de montaña" />
+                    <div>
+                        <h2>Pedaleá <span>más lejos</span></h2>
+                        <p>Equipamiento para la ciudad, la ruta y la montaña.</p>
+                    </div>
+                </div>
+            )}
             <nav className={estilos.migas} aria-label="Migas de pan">
                 <a href="/catalogo/">Inicio</a> . <span aria-current="page">{titulo}</span>
             </nav>

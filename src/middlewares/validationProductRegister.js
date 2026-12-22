@@ -1,8 +1,7 @@
-const { check, validationResult } = require('express-validator');
+const { check } = require('express-validator');
 const db = require("../database/models");
 const { opcionesProducto } = require('../services/opciones');
 const { precioFinal } = require('../services/catalogo');
-const descartarImagen = require('./descartarImagen');
 
 const TITULO_REPETIDO = 'Ya existe un producto con ese titulo';
 
@@ -40,6 +39,7 @@ const validations = [
         .withMessage('Con ese descuento el producto quedaria gratis'),
     check('warranty').optional({ values: 'falsy' }).isInt({ min: 0, max: 999 }).withMessage('La garantia debe ser un numero entero de meses'),
     check('stock').isInt({ min: 0, max: 1000000 }).withMessage('Debes seleccionar un stock valido para el producto'),
+    check('stockVisto').if((value, { req }) => req.method === 'PUT').isInt({ min: 0 }).withMessage('Falta el stock que se veia al editar'),
     check('specifications')
         .isString().withMessage('Debes ingresar la especificacion para el producto')
         .trim()
@@ -66,28 +66,4 @@ const validations = [
         }),
 ];
 
-const validationErrors = async (req, res, next) => {
-    const errors = validationResult(req);
-
-    if (errors.isEmpty()) {
-        return next();
-    }
-    descartarImagen(req);
-
-    try {
-        const data = { user: req.session.userLogin, errors: errors.mapped(), old: req.body, ...await opcionesProducto() };
-        if (req.method !== 'PUT') {
-            return res.status(422).render('crear-producto', { ...data, title: 'Crear producto' });
-        }
-        const product = await db.Product.findByPk(req.params.id);
-        if (!product) {
-            return res.status(404).send('Producto no encontrado');
-        }
-        res.status(422).render('editar-producto', { ...data, title: 'Editar producto', product, idFound: product });
-    } catch (error) {
-        console.error(error);
-        res.status(500).send('Error al cargar el formulario');
-    }
-};
-
-module.exports = { validations, validationErrors, TITULO_REPETIDO };
+module.exports = { validations, TITULO_REPETIDO };

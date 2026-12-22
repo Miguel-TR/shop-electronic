@@ -78,3 +78,15 @@
 | Eliminar un producto vendido daba error 500 | Clave foránea de `product_purchase` | Ajustar: responde `409` con una explicación |
 | Las fotos reemplazadas quedaban en el disco | Apareció al recorrer alta y baja en Chrome | Ajustar: se borran desde la API |
 | Editar un producto pisa el stock si alguien compra mientras tanto | El formulario envía el stock total, no la diferencia | Ajustar: pendiente |
+
+## 2026-12-22 · Etapa 5: retiro de EJS
+
+**Hecho:** se retiraron las vistas EJS, sus rutas y controladores, el CSS y el JavaScript anteriores, y las dependencias `ejs`, `method-override` y `mysql`. Portada, "Sobre nosotros", contacto y créditos pasaron a React. También se resolvió el pendiente del stock al editar.
+
+**Verificación:** lint y build correctos, y 189 tests aprobados (147 del servidor y 42 de componentes; bajan porque se quitaron los de EJS). En Chrome, con una base de prueba, se recorrieron direcciones anteriores, páginas nuevas y una venta hecha con el formulario de edición abierto.
+
+| Hallazgo | Evidencia | Veredicto |
+| --- | --- | --- |
+| Editar un producto pisaba las ventas simultáneas | El formulario enviaba el stock total | Ajustar: solo se guarda si se modifica, y responde `409` si cambió |
+| El dashboard todavía usa la API anterior | `InitDataContext.tsx` de AdminPanel pide `/api/products/` y `/api/users/` | Descartar el retiro por ahora |
+| Contacto mostraba una dirección de ejemplo y redes sin enlace | "X street, Y road" y `href="#"` en `contact.ejs` | Ajustar: no se migraron |

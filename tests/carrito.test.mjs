@@ -15,11 +15,10 @@ let productos;
 let escrituras;
 let alBloquear;
 
-const ingresar = async (id = 1, ruta = '/login') => {
+const ingresar = async (id = 1) => {
     const agente = request.agent(app);
-    await agente.get(ruta).expect(200);
-    const { headers } = await agente.post('/login').type('form').send({ email: `u${id}@prueba.com`, password: CLAVE }).expect(302);
-    return { agente, destino: headers.location };
+    await agente.post('/api/sesion').send({ email: `u${id}@prueba.com`, password: CLAVE }).expect(200);
+    return { agente };
 };
 
 const conProducto = async (cantidad = 1, productoId = 1) => {
@@ -201,33 +200,10 @@ describe('POST /api/compras', () => {
     });
 });
 
-describe('compra desde la pantalla EJS', () => {
-    it('avisa si no hay stock y compra cuando vuelve a haber', async () => {
-        const agente = await conProducto(1);
-        alBloquear = () => { productos[0].stock = 0; };
-        await agente.post('/carrito').expect(409);
-        alBloquear = () => {};
-        productos[0].stock = 1;
-        const { headers } = await agente.post('/carrito').expect(302);
-        expect(headers.location).toBe('/carrito?comprado=1');
-    });
-
-    it('un producto eliminado no traba la compra del resto', async () => {
-        const agente = await conProducto(1);
-        await agente.post('/api/carrito').send({ productoId: 2, cantidad: 1 }).expect(200);
-        productos = productos.filter((p) => p.id !== 1);
-        await agente.post('/carrito').expect(302);
-        expect(escrituras[0]).toEqual(['INSERT INTO purchases', [1, 200]]);
-    });
-});
-
-describe('regreso despues del login', () => {
-    it.each([
-        ['/catalogo/producto/1', '/catalogo/producto/1'],
-        ['https://otro-sitio.com', '/'],
-        ['//otro-sitio.com', '/']
-    ])('volver=%s lleva a %s', async (volver, esperado) => {
-        const { destino } = await ingresar(1, `/login?volver=${encodeURIComponent(volver)}`);
-        expect(destino).toBe(esperado);
-    });
+it('un producto eliminado no traba la compra del resto', async () => {
+    const agente = await conProducto(1);
+    await agente.post('/api/carrito').send({ productoId: 2, cantidad: 1 }).expect(200);
+    productos = productos.filter((p) => p.id !== 1);
+    await agente.post('/api/compras').send({ total: 200 }).expect(201);
+    expect(escrituras[0]).toEqual(['INSERT INTO purchases', [1, 200]]);
 });

@@ -19,7 +19,7 @@ router.use((req, res, next) => {
 
 router.get('/', (req, res) => res.json(aSesion(res.locals.user, res.locals.cantidadCarrito)));
 
-router.post('/', limitarIngresos((req, res, error) => res.json({ error })), responder('No pudimos iniciar la sesion', async (req, res) => {
+router.post('/', limitarIngresos, responder('No pudimos iniciar la sesion', async (req, res) => {
     const usuario = await verificarCredenciales(req.body);
     await iniciarSesion(req, usuario);
     olvidarIntentos(req.ip, req.body.email);
