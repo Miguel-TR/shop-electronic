@@ -21,6 +21,9 @@ const userRoutesAPIs = require('./routes/api/userRoutes');
 const apiAdminMiddleware = require('./middlewares/apiAdminMiddleware');
 const rutasProductos = require('../api/rutas/productos');
 const rutasSesion = require('../api/rutas/sesion');
+const rutasCarrito = require('../api/rutas/carrito');
+const rutasCompras = require('../api/rutas/compras');
+const apiAuthMiddleware = require('./middlewares/apiAuthMiddleware');
 const sessionUser = require('./middlewares/sessionUser');
 
 // ************ express() ************
@@ -32,6 +35,9 @@ const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('he
 app.use('/api', cors({ origin: DASHBOARD_URL, credentials: true }));
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/catalogo', express.static(path.join(__dirname, '../web/dist')));
+app.get(['/catalogo/producto/:id', '/catalogo/carrito'], (req, res) => {
+    res.sendFile(path.join(__dirname, '../web/dist/index.html'));
+});
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 app.use(methodOverride('_method'));
@@ -60,12 +66,21 @@ app.use('/', contactRoute);
 app.use('/carrito', purchaseRoute);
 app.use('/api/productos', rutasProductos);
 app.use('/api/sesion', rutasSesion);
+app.use('/api/carrito', apiAuthMiddleware, rutasCarrito);
+app.use('/api/compras', apiAuthMiddleware, rutasCompras);
 app.use('/api/products', productRoutesAPIs);
 app.use('/api/users', apiAdminMiddleware, userRoutesAPIs);
 app.use('/api/purchases', apiAdminMiddleware, purchaseRoutesAPI);
 
 app.use((req, res) => {
     res.status(404).send('Pagina no encontrada');
+});
+
+app.use('/api', (error, req, res, next) => {
+    if (error.status >= 400 && error.status < 500) {
+        return res.status(error.status).json({ error: 'El pedido no se pudo leer' });
+    }
+    next(error);
 });
 
 if (require.main === module) {

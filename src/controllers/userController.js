@@ -10,6 +10,10 @@ const controller = {
     if (req.session.userLogin) {
       return res.redirect('/');
     }
+    const { volver } = req.query;
+    if (typeof volver === 'string' && volver.startsWith('/catalogo/')) {
+      req.session.returnTo = volver;
+    }
     res.render('login', {
       title: 'Iniciar Sesion',
       old: {},

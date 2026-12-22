@@ -1,5 +1,6 @@
 const datos = require('../data/productos');
 const { precioFinal, leerFiltros, aplicarFiltros, contarMarcas } = require('../../src/services/catalogo');
+const { ErrorPedido } = require('./pedidos');
 
 function leerConsulta(query) {
     const { error, filtros } = leerFiltros(query);
@@ -34,4 +35,20 @@ async function listarProductos(consulta) {
     };
 }
 
-module.exports = { leerConsulta, listarProductos };
+async function obtenerProducto(id) {
+    const fila = await datos.buscarProducto(id);
+    if (!fila) {
+        throw new ErrorPedido(404, 'Producto no encontrado');
+    }
+    return {
+        ...aProducto(fila),
+        descripcion: fila.description,
+        especificaciones: fila.specifications || '',
+        garantia: fila.warranty || null,
+        stock: fila.stock || 0,
+        marca: fila.brand || null,
+        categoria: fila.category?.id ? { id: fila.category.id, nombre: fila.category.name } : null
+    };
+}
+
+module.exports = { leerConsulta, listarProductos, obtenerProducto };
