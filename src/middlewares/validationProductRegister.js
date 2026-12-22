@@ -1,5 +1,6 @@
 const { check, validationResult } = require('express-validator');
 const db = require("../database/models");
+const descartarImagen = require('./descartarImagen');
 
 const validations = [
     check('title')
@@ -35,6 +36,7 @@ const validationErrors = (req, res, next) => {
     if (errors.isEmpty()) {
         return next();
     }
+    descartarImagen(req);
 
     const data = {
         title: req.method === 'PUT' ? 'Editar producto' : 'Crear producto',

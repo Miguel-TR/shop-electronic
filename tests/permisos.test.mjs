@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -101,5 +102,53 @@ describe('rangos', () => {
     it('un cliente no puede cambiar rangos', async () => {
         await (await ingresar(2)).put('/userListUp/2').expect(403);
         expect(rolDe(2)).toBe('2');
+    });
+});
+
+describe('edicion del perfil', () => {
+    const carpeta = new URL('../public/img/user/', import.meta.url);
+    const editar = (agente, datos = {}) => agente.put('/editUser/')
+        .field({ nombre: 'Ana', apellido: 'Lopez', telefono: '3885000111', email: 'u2@prueba.com', ...datos });
+
+    it('guarda los datos validos conservando el email propio', async () => {
+        await editar(await ingresar(2), { nombre: '  Ana  ' }).expect(302);
+        expect(usuarios[1]).toMatchObject({ firstName: 'Ana', lastName: 'Lopez', phone: '3885000111', email: 'u2@prueba.com' });
+    });
+
+    it.each([
+        ['nombre vacio', { nombre: '   ' }, 'Debes ingresar tu nombre'],
+        ['apellido largo', { apellido: 'x'.repeat(51) }, 'entre 2 y 50 caracteres'],
+        ['email invalido', { email: 'no-es-email' }, 'correo electrónico válido'],
+        ['email de otro usuario', { email: 'u1@prueba.com' }, 'ya está registrado'],
+        ['telefono con letras', { telefono: '12345abc' }, 'entre 8 y 10 dígitos']
+    ])('rechaza %s', async (_caso, datos, mensaje) => {
+        const respuesta = await editar(await ingresar(2), datos).expect(400);
+        expect(respuesta.text).toContain(mensaje);
+        expect(usuarios[1].firstName).toBe('Usuario2');
+    });
+
+    it('rechaza un archivo que no es imagen y no lo deja publicado', async () => {
+        const antes = readdirSync(carpeta);
+        const respuesta = await editar(await ingresar(2)).attach('img', Buffer.from('<script></script>'), 'x.html').expect(400);
+        expect(respuesta.text).toContain('La imagen debe ser un archivo válido');
+        await vi.waitFor(() => expect(readdirSync(carpeta)).toEqual(antes));
+    });
+
+    it('olvida la cookie de recordarme si cambia el email', async () => {
+        const respuesta = await editar(await ingresar(2), { email: 'nuevo@prueba.com' }).expect(302);
+        expect(respuesta.headers['set-cookie'].join()).toContain('user=;');
+    });
+});
+
+describe('acceso del dashboard', () => {
+    it('solo autoriza su origen, con credenciales', async () => {
+        const respuesta = await (await ingresar(1)).get('/api/users').set('Origin', 'http://otro-sitio.com').expect(200);
+        expect(respuesta.headers['access-control-allow-origin']).toBe(process.env.DASHBOARD_URL || 'http://localhost:5173');
+        expect(respuesta.headers['access-control-allow-credentials']).toBe('true');
+    });
+
+    it('las paginas de la tienda no habilitan otros origenes', async () => {
+        const respuesta = await request(app).get('/login').set('Origin', 'http://localhost:5173');
+        expect(respuesta.headers['access-control-allow-origin']).toBeUndefined();
     });
 });

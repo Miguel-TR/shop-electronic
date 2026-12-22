@@ -113,6 +113,7 @@ const controller = {
   },
 
   renderUpdate: (req, res) => {
+    const emailAnterior = req.session.userLogin.email;
     let updateData = {
       firstName: req.body.nombre,
       lastName: req.body.apellido,
@@ -129,6 +130,9 @@ const controller = {
     })
       .then(() => db.User.findByPk(req.session.userLogin.id))
       .then(user => {
+        if (user.email !== emailAnterior) {
+          res.clearCookie('user');
+        }
         req.session.userLogin = user;
         res.redirect("/userDetail/");
       })
