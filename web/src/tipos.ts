@@ -54,6 +54,27 @@ export interface Sesion {
     cantidadCarrito: number;
 }
 
+export interface Perfil {
+    nombre: string;
+    apellido: string;
+    telefono: string;
+    email: string;
+    imagen: string;
+}
+
+export interface Ingreso {
+    email: string;
+    password: string;
+    recordarme: boolean;
+}
+
+export type ErroresCampos = Partial<Record<string, string>>;
+
+export interface Rechazo {
+    mensaje: string;
+    campos: ErroresCampos;
+}
+
 export interface Filtros {
     categoria: string;
     busqueda: string;

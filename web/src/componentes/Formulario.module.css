@@ -1,0 +1,19 @@
+.pagina { display: grid; flex: 1; align-content: start; gap: 20px; width: 100%; max-width: 480px; margin: 0 auto; padding: 32px 16px 60px; }
+.pagina h1 { font-size: 24px; line-height: 1.2; }
+.pagina h2 { margin-bottom: 14px; font-size: 16px; }
+.pagina section { padding-top: 24px; border-top: 1px solid var(--borde); }
+.pagina > p a { font-weight: 700; text-decoration: underline; }
+.formulario { display: grid; gap: 16px; }
+.formulario button { min-height: 48px; }
+.campo { display: grid; gap: 5px; }
+.campo label { font-weight: 700; }
+.campo input { width: 100%; min-width: 0; padding: 12px; border: 1px solid #777; border-radius: 4px; background: #fff; font-size: 16px; }
+.campo input[aria-invalid='true'] { border-color: #b3261e; }
+.campo small { color: var(--suave); font-size: 12px; }
+.campo .error { color: #b3261e; }
+.opcion { display: flex; align-items: center; gap: 10px; }
+.opcion input { width: 18px; height: 18px; accent-color: #000; }
+.exito, .alerta { margin-bottom: 14px; padding: 14px 16px; border-left: 4px solid var(--oferta); background: var(--foto); }
+.alerta { border-color: #b3261e; }
+.cabecera { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 14px; }
+.cabecera img { width: 56px; height: 56px; border-radius: 50%; background: var(--foto); object-fit: cover; }

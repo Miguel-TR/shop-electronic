@@ -6,7 +6,7 @@ La tienda en EJS sigue funcionando mientras cada pantalla se reemplaza por su ve
 | --- | --- | --- |
 | 1 | Catálogo: filtros, orden, búsqueda y `GET /api/productos` | Hecho |
 | 2 | Detalle de producto, carrito y compra | Hecho |
-| 3 | Login, registro y perfil | Pendiente |
+| 3 | Login, registro y perfil | Hecho |
 | 4 | Compras del cliente y pantallas de administración | Pendiente |
 | 5 | Retirar EJS, `/api/products` y el CSS anterior | Pendiente |
 | Transversal | CI: lint, tests y build en cada push | Hecho |

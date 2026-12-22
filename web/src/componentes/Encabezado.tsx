@@ -41,7 +41,7 @@ export function Encabezado() {
                 </form>
                 <a href="/catalogo/" className={estilos.logo}>Bike<span>Juy</span></a>
                 <div className={estilos.cuenta}>
-                    <a href={usuario ? '/userDetail/' : '/login'} aria-label={usuario ? 'Mi cuenta' : 'Ingresar'}>
+                    <a href={usuario ? '/catalogo/perfil' : '/catalogo/login'} aria-label={usuario ? 'Mi cuenta' : 'Ingresar'}>
                         <i className="far fa-user" aria-hidden="true" /> <span>{usuario?.nombre ?? 'Ingresá'}</span>
                     </a>
                     {!usuario?.esAdmin && (

@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ErrorApi, pedir } from './api';
 import { escribirParametros, leerParametros } from './filtros';
 import { irALogin } from './navegacion';
-import type { Carrito, Compra, DetalleProducto, Estado, Filtros, RespuestaCatalogo, Sesion } from './tipos';
+import type { Carrito, Compra, DetalleProducto, Estado, Filtros, Ingreso, Perfil, Rechazo, RespuestaCatalogo, Sesion } from './tipos';
 
 export const cargarCatalogo = createAsyncThunk('catalogo/cargar', (filtros: Filtros, { signal }) =>
     pedir<RespuestaCatalogo>(`/api/productos${escribirParametros(filtros)}`, { signal }));
@@ -42,6 +42,32 @@ export const vaciarCarrito = createAsyncThunk('carrito/vaciar', () =>
 
 export const comprar = createAsyncThunk('carrito/comprar', (total: number) =>
     pedirConSesion<Compra>('/api/compras', { metodo: 'POST', cuerpo: { total } }));
+
+const enviar = <Respuesta, Dato>(tipo: string, pedido: (dato: Dato) => Promise<Respuesta>) =>
+    createAsyncThunk<Respuesta, Dato, { rejectValue: Rechazo }>(tipo, async (dato, { rejectWithValue }) => {
+        try {
+            return await pedido(dato);
+        } catch (error) {
+            const mensaje = error instanceof Error ? error.message : 'No pudimos conectarnos con la tienda';
+            return rejectWithValue({ mensaje, campos: error instanceof ErrorApi ? error.campos : {} });
+        }
+    });
+
+export const ingresar = enviar('cuenta/ingresar', (cuerpo: Ingreso) => pedir<Sesion>('/api/sesion', { metodo: 'POST', cuerpo }));
+
+export const registrar = enviar('cuenta/registrar', (cuerpo: FormData) =>
+    pedir<{ email: string }>('/api/usuarios', { metodo: 'POST', cuerpo }));
+
+export const guardarPerfil = enviar('cuenta/guardarPerfil', (cuerpo: FormData) =>
+    pedirConSesion<Perfil>('/api/perfil', { metodo: 'PUT', cuerpo }));
+
+export const cambiarClave = enviar('cuenta/cambiarClave', (cuerpo: Record<string, FormDataEntryValue>) =>
+    pedirConSesion<{ ok: boolean }>('/api/perfil/clave', { metodo: 'PUT', cuerpo }));
+
+export const salir = enviar<Sesion, void>('cuenta/salir', () => pedir<Sesion>('/api/sesion', { metodo: 'DELETE' }));
+
+export const cargarPerfil = createAsyncThunk('cuenta/cargarPerfil', (_: void, { signal }) =>
+    pedirConSesion<Perfil>('/api/perfil', { signal }));
 
 interface EstadoCatalogo extends RespuestaCatalogo {
     filtros: Filtros;
@@ -155,6 +181,56 @@ const carrito = createSlice({
         })
 });
 
+export type Formulario = 'ingresar' | 'registrar' | 'perfil' | 'clave' | 'salir';
+
+interface EstadoCuenta {
+    perfil: Perfil | null;
+    estado: Estado;
+    error: string | null;
+    enviando: Formulario | null;
+    completado: Formulario | null;
+    rechazo: (Rechazo & { formulario: Formulario }) | null;
+}
+
+const FORMULARIOS = { ingresar, registrar, perfil: guardarPerfil, clave: cambiarClave, salir };
+
+const cuenta = createSlice({
+    name: 'cuenta',
+    initialState: { perfil: null, estado: 'inactivo', error: null, enviando: null, completado: null, rechazo: null } as EstadoCuenta,
+    reducers: {},
+    extraReducers: (constructor) => {
+        constructor
+            .addCase(cargarPerfil.pending, (estado) => {
+                estado.estado = 'cargando';
+                estado.error = null;
+            })
+            .addCase(cargarPerfil.fulfilled, (estado, { payload }) => {
+                estado.estado = 'listo';
+                estado.perfil = payload;
+            })
+            .addCase(cargarPerfil.rejected, (estado, { error, meta }) => {
+                if (!meta.aborted) {
+                    estado.estado = 'error';
+                    estado.error = error.message ?? 'No pudimos cargar tu perfil';
+                }
+            });
+        (Object.keys(FORMULARIOS) as Formulario[]).forEach((formulario) => {
+            const { pending, fulfilled, rejected } = FORMULARIOS[formulario];
+            constructor
+                .addCase(pending, (estado) => {
+                    Object.assign(estado, { enviando: formulario, completado: null, rechazo: null });
+                })
+                .addCase(fulfilled, (estado, { payload }) => {
+                    Object.assign(estado, { enviando: null, completado: formulario }, formulario === 'perfil' && { perfil: payload });
+                })
+                .addCase(rejected, (estado, { payload }) => {
+                    estado.enviando = null;
+                    estado.rechazo = { formulario, mensaje: 'No pudimos completar el pedido', campos: {}, ...payload };
+                });
+        });
+    }
+});
+
 interface EstadoSesion extends Sesion {
     estado: Estado;
 }
@@ -176,6 +252,12 @@ const sesion = createSlice({
         .addCase(comprar.fulfilled, (estado) => {
             estado.cantidadCarrito = 0;
         })
+        .addCase(guardarPerfil.fulfilled, (estado, { payload }) => {
+            if (estado.usuario) {
+                estado.usuario.nombre = payload.nombre;
+            }
+        })
+        .addMatcher(isAnyOf(ingresar.fulfilled, salir.fulfilled), (_, { payload }) => ({ ...payload, estado: 'listo' as const }))
         .addMatcher(carritoActualizado, (estado, { payload }) => {
             estado.cantidadCarrito = payload.cantidad;
         })
@@ -184,7 +266,7 @@ const sesion = createSlice({
 export const { filtrosCambiados } = catalogo.actions;
 
 export const crearTienda = () => configureStore({
-    reducer: { catalogo: catalogo.reducer, detalle: detalle.reducer, carrito: carrito.reducer, sesion: sesion.reducer }
+    reducer: { catalogo: catalogo.reducer, detalle: detalle.reducer, carrito: carrito.reducer, cuenta: cuenta.reducer, sesion: sesion.reducer }
 });
 
 type Tienda = ReturnType<typeof crearTienda>;

@@ -1,5 +1,6 @@
 const { hashSync, compareSync } = require('bcryptjs');
 const db = require("../database/models");
+const { iniciarSesion, recordar } = require('../services/sesion');
 
 const controller = {
   search: (req, res) => {
@@ -55,7 +56,7 @@ const controller = {
   loginProcess: (req, res) => {
     const { email, password, remember } = req.body;
     db.User.findOne({ where: { email } })
-      .then(function (user) {
+      .then(async function (user) {
         if (!user) {
           return res.status(401).send('Error en correo');
         }
@@ -63,12 +64,11 @@ const controller = {
         if (isValid !== true) {
           return res.status(401).send('Error contra');
         }
-        req.session.userLogin = user;
-        if (remember) {
-          res.cookie('user', user.email, { maxAge: 7 * 24 * 60 * 60 * 1000, httpOnly: true, sameSite: 'lax', signed: true });
-        }
         const destino = req.session.returnTo || '/';
-        delete req.session.returnTo;
+        await iniciarSesion(req, user);
+        if (remember) {
+          recordar(res, user);
+        }
         return res.redirect(destino);
       })
       .catch(error => {

@@ -36,3 +36,18 @@
 | Un producto eliminado trababa la compra | Seguía en la sesión aunque el carrito no lo mostraba | Ajustar: se quita al leer el carrito |
 | El precio podía cambiar sin aviso antes de comprar | El total se recalculaba al confirmar | Ajustar: responde `409` y recarga |
 | Más de 255 unidades no entran en `product_purchase.amount` | La columna es `tinyint unsigned` | Ajustar: se valida el límite |
+
+## 2026-12-22 · Etapa 3: login, registro y perfil
+
+**Hecho:** pantallas React de ingreso, registro y "Mi cuenta", y endpoints `/api/sesion` (ingresar y salir), `/api/usuarios`, `/api/perfil` y `/api/perfil/clave`.
+
+**Verificación:** lint y build correctos, y 140 tests aprobados (111 del servidor y 29 de componentes). En Chrome, con una base de prueba, se recorrió registro, ingreso, edición, cambio de clave y salida, y se comprobó que las pantallas EJS comparten la sesión. Capturas a 390 px, y el perfil también a 1366 px.
+
+| Hallazgo | Evidencia | Veredicto |
+| --- | --- | --- |
+| El id de sesión no cambiaba al ingresar (fijación de sesión) | `loginProcess` reutilizaba la sesión anterior | Ajustar: se regenera en React y en EJS |
+| Las imágenes de perfil no tenían límite de tamaño | `userAvatar.js` sin `limits` | Ajustar: máximo 5 MB |
+| Un campo enviado como lista podía llegar a la consulta | `isEmail` valida cada elemento de la lista | Ajustar: se exige texto |
+| El login en EJS revela si un email está registrado | `validateLogin.js` responde mensajes distintos | Ajustar: resuelto en la API; EJS se retira en la etapa 5 |
+| No hay límite de intentos de ingreso | Ni la API ni EJS cuentan los fallos | Ajustar: pendiente |
+| Cambiar la clave no anula "Recordarme" en otros dispositivos | La cookie solo guarda el email firmado | Ajustar: pendiente |

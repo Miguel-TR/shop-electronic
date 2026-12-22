@@ -141,24 +141,137 @@ paths:
     get:
       summary: Usuario actual y cantidad de productos en el carrito
       responses:
-        '200':
-          description: usuario es null si no hay sesión iniciada
+        '200': { $ref: '#/components/responses/Sesion' }
+    post:
+      summary: Inicia sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string }
+                password: { type: string }
+                recordarme: { type: boolean, default: false }
+      responses:
+        '200': { $ref: '#/components/responses/Sesion' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Cierra la sesión
+      responses:
+        '200': { $ref: '#/components/responses/Sesion' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/usuarios:
+    post:
+      summary: Crea una cuenta de cliente
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              allOf:
+                - { $ref: '#/components/schemas/DatosPerfil' }
+                - type: object
+                  required: [password, passwordConfirmation]
+                  properties:
+                    password: { type: string, minLength: 8 }
+                    passwordConfirmation: { type: string }
+      responses:
+        '201':
+          description: Cuenta creada, sin iniciar sesión
           content:
             application/json:
-              schema:
-                type: object
-                required: [usuario, cantidadCarrito]
-                properties:
-                  usuario:
-                    type: object
-                    nullable: true
-                    required: [nombre, esAdmin]
-                    properties:
-                      nombre: { type: string }
-                      esAdmin: { type: boolean }
-                  cantidadCarrito: { type: integer }
+              schema: { type: object, required: [email], properties: { email: { type: string } } }
+        '400': { $ref: '#/components/responses/ErrorCampos' }
+        '409': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/perfil:
+    get:
+      summary: Datos del usuario que inició sesión
+      responses:
+        '200': { $ref: '#/components/responses/Perfil' }
+        '401': { $ref: '#/components/responses/Error' }
+    put:
+      summary: Actualiza los datos propios
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { $ref: '#/components/schemas/DatosPerfil' }
+      responses:
+        '200': { $ref: '#/components/responses/Perfil' }
+        '400': { $ref: '#/components/responses/ErrorCampos' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/perfil/clave:
+    put:
+      summary: Cambia la contraseña propia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [passwordOld, passwordNew, passwordConfirmation]
+              properties:
+                passwordOld: { type: string }
+                passwordNew: { type: string, minLength: 8 }
+                passwordConfirmation: { type: string }
+      responses:
+        '200':
+          description: Contraseña cambiada
+          content:
+            application/json:
+              schema: { type: object, required: [ok], properties: { ok: { type: boolean } } }
+        '400': { $ref: '#/components/responses/ErrorCampos' }
+        '401': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
 components:
   responses:
+    Sesion:
+      description: usuario es null si no hay sesión iniciada
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [usuario, cantidadCarrito]
+            properties:
+              usuario:
+                type: object
+                nullable: true
+                required: [nombre, esAdmin]
+                properties:
+                  nombre: { type: string }
+                  esAdmin: { type: boolean }
+              cantidadCarrito: { type: integer }
+    Perfil:
+      description: Datos del usuario
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [nombre, apellido, telefono, email, imagen]
+            properties:
+              nombre: { type: string }
+              apellido: { type: string }
+              telefono: { type: string }
+              email: { type: string }
+              imagen: { type: string }
+    ErrorCampos:
+      description: Datos inválidos, con un mensaje por campo
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, campos]
+            properties:
+              error: { type: string }
+              campos: { type: object, additionalProperties: { type: string } }
     Carrito:
       description: Carrito actualizado
       content:
@@ -174,6 +287,15 @@ components:
             properties:
               error: { type: string }
   schemas:
+    DatosPerfil:
+      type: object
+      required: [nombre, apellido, telefono, email]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 50 }
+        apellido: { type: string, minLength: 2, maxLength: 50 }
+        telefono: { type: string, pattern: '^[0-9]{8,10}$' }
+        email: { type: string, format: email, maxLength: 50 }
+        img: { type: string, format: binary, description: 'JPG, PNG o GIF de hasta 5 MB' }
     Producto:
       type: object
       required: [id, titulo, imagen, precio, descuento, precioFinal, disponible]

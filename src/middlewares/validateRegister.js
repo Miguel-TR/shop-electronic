@@ -2,7 +2,10 @@ const { check, validationResult  } = require('express-validator');
 const db = require("../database/models");
 const descartarImagen = require('./descartarImagen');
 
+const EMAIL_REPETIDO = 'Este correo electrónico ya está registrado';
+
 const reglasClave = (campo) => check(campo)
+    .isString().withMessage('Debes ingresar una contraseña')
     .notEmpty().withMessage('Debes ingresar una contraseña')
     .isLength({ min: 8 }).withMessage('La contraseña debe tener al menos 8 caracteres')
     .matches(/[A-Z]/).withMessage('La contraseña debe contener al menos una letra mayúscula')
@@ -12,14 +15,17 @@ const reglasClave = (campo) => check(campo)
 
 const reglasPerfil = (idPropio = () => null) => [
     check('nombre')
+        .isString().withMessage('Debes ingresar tu nombre')
         .trim()
         .notEmpty().withMessage('Debes ingresar tu nombre')
         .isLength({ min: 2, max: 50 }).withMessage('El nombre debe tener entre 2 y 50 caracteres'),
     check('apellido')
+        .isString().withMessage('Debes ingresar tu apellido')
         .trim()
         .notEmpty().withMessage('Debes ingresar tu apellido')
         .isLength({ min: 2, max: 50 }).withMessage('El apellido debe tener entre 2 y 50 caracteres'),
     check('email')
+        .isString().withMessage('Debes ingresar tu email')
         .trim()
         .notEmpty().withMessage('Debes ingresar tu email')
         .isEmail().withMessage('Debes ingresar un correo electrónico válido')
@@ -28,10 +34,11 @@ const reglasPerfil = (idPropio = () => null) => [
         .custom(async (email, { req }) => {
             const existente = await db.User.findOne({ where: { email } });
             if (existente && existente.id !== idPropio(req)) {
-                throw new Error('Este correo electrónico ya está registrado');
+                throw new Error(EMAIL_REPETIDO);
             }
         }),
     check('telefono')
+        .isString().withMessage('El número de teléfono es obligatorio')
         .notEmpty().withMessage('El número de teléfono es obligatorio')
         .matches(/^\d{8,10}$/).withMessage('El número de teléfono debe tener entre 8 y 10 dígitos'),
     check('img')
@@ -75,4 +82,4 @@ const validationErrors = ( req, res, next ) => {
         errors: errors.mapped() 
     })
 }
-module.exports = { inputsValues, validationErrors, reglasClave, reglasPerfil }
+module.exports = { inputsValues, validationErrors, reglasClave, reglasPerfil, EMAIL_REPETIDO }

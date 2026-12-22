@@ -22,6 +22,8 @@ const apiAdminMiddleware = require('./middlewares/apiAdminMiddleware');
 const rutasProductos = require('../api/rutas/productos');
 const rutasSesion = require('../api/rutas/sesion');
 const rutasCarrito = require('../api/rutas/carrito');
+const rutasUsuarios = require('../api/rutas/usuarios');
+const rutasPerfil = require('../api/rutas/perfil');
 const rutasCompras = require('../api/rutas/compras');
 const apiAuthMiddleware = require('./middlewares/apiAuthMiddleware');
 const sessionUser = require('./middlewares/sessionUser');
@@ -35,7 +37,7 @@ const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('he
 app.use('/api', cors({ origin: DASHBOARD_URL, credentials: true }));
 app.use(express.static(path.join(__dirname, '../public')));
 app.use('/catalogo', express.static(path.join(__dirname, '../web/dist')));
-app.get(['/catalogo/producto/:id', '/catalogo/carrito'], (req, res) => {
+app.get(['/catalogo/producto/:id', '/catalogo/carrito', '/catalogo/login', '/catalogo/registro', '/catalogo/perfil'], (req, res) => {
     res.sendFile(path.join(__dirname, '../web/dist/index.html'));
 });
 app.use(express.urlencoded({ extended: false }));
@@ -68,12 +70,23 @@ app.use('/api/productos', rutasProductos);
 app.use('/api/sesion', rutasSesion);
 app.use('/api/carrito', apiAuthMiddleware, rutasCarrito);
 app.use('/api/compras', apiAuthMiddleware, rutasCompras);
+app.use('/api/usuarios', rutasUsuarios);
+app.use('/api/perfil', apiAuthMiddleware, rutasPerfil);
 app.use('/api/products', productRoutesAPIs);
 app.use('/api/users', apiAdminMiddleware, userRoutesAPIs);
 app.use('/api/purchases', apiAdminMiddleware, purchaseRoutesAPI);
 
 app.use((req, res) => {
     res.status(404).send('Pagina no encontrada');
+});
+
+app.use((error, req, res, next) => {
+    if (error.code !== 'LIMIT_FILE_SIZE') {
+        return next(error);
+    }
+    const mensaje = 'La imagen no puede superar los 5 MB';
+    res.status(400);
+    return req.originalUrl.startsWith('/api/') ? res.json({ error: mensaje, campos: { img: mensaje } }) : res.send(mensaje);
 });
 
 app.use('/api', (error, req, res, next) => {

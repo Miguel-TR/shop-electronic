@@ -23,3 +23,11 @@
 - **Cambia:** `/login` acepta `?volver=` solo con rutas de `/catalogo/`.
 - **No cambia:** las pantallas EJS, que comparten el carrito de la sesión, ni la base de datos.
 - **Riesgo:** los carritos se pierden al reiniciar el servidor, y dos pestañas que compran a la vez pueden generar dos compras si alcanza el stock.
+
+## Etapa 3: login, registro y perfil en React
+
+- **Se agrega:** `/catalogo/login`, `/catalogo/registro`, `/catalogo/perfil` y sus endpoints.
+- **Cambia:** el encabezado y los avisos de sesión de React llevan a las pantallas nuevas.
+- **Cambia:** las fotos de perfil aceptan hasta 5 MB, también en EJS, y cada ingreso crea una sesión nueva.
+- **No cambia:** las pantallas EJS, que comparten la sesión, ni la base de datos.
+- **Riesgo:** falta limitar los intentos de ingreso y anular "Recordarme" al cambiar la clave. Conviene resolverlo antes de publicar la tienda.
