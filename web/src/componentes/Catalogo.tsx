@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { cargarCatalogo, filtrosCambiados, useDespacho, useSelectorTienda } from '../estado';
 import { escribirParametros, leerParametros, tituloCatalogo } from '../filtros';
 import type { Filtros as ValoresFiltros } from '../tipos';
+import { AvisoCarrito } from './AvisoCarrito';
 import estilos from './Catalogo.module.css';
 import { Filtros } from './Filtros';
 import { TarjetaProducto } from './TarjetaProducto';
@@ -65,6 +66,7 @@ export function Catalogo() {
                     )}
                 </section>
             </div>
+            <AvisoCarrito />
         </main>
     );
 }

@@ -1,3 +1,5 @@
+import { agregarAlCarrito, useDespacho, useSelectorTienda } from '../estado';
+import { formatear } from '../formato';
 import type { Producto } from '../tipos';
 import estilos from './TarjetaProducto.module.css';
 
@@ -6,11 +8,11 @@ interface Props {
     puedeComprar: boolean;
 }
 
-const formatear = (precio: number) => `$${precio.toLocaleString('es-AR')}`;
-
 export function TarjetaProducto({ producto, puedeComprar }: Props) {
+    const despachar = useDespacho();
+    const procesando = useSelectorTienda((tienda) => tienda.carrito.procesando);
     const { id, titulo, imagen, precio, precioFinal, descuento, disponible } = producto;
-    const detalle = `/products/detail/${id}`;
+    const detalle = `/catalogo/producto/${id}`;
 
     return (
         <article className={estilos.tarjeta}>
@@ -26,10 +28,12 @@ export function TarjetaProducto({ producto, puedeComprar }: Props) {
                 </p>
                 {!disponible && <span className={estilos.agotado}>Sin stock</span>}
                 {disponible && puedeComprar && (
-                    <form action={`/carrito/${id}`} method="post">
-                        <input type="hidden" name="quantity" value="1" />
-                        <button type="submit" aria-label={`Comprar ${titulo}`}>Comprar</button>
-                    </form>
+                    <button
+                        type="button" disabled={procesando} aria-label={`Comprar ${titulo}`}
+                        onClick={() => despachar(agregarAlCarrito({ productoId: id, cantidad: 1 }))}
+                    >
+                        Comprar
+                    </button>
                 )}
             </div>
         </article>

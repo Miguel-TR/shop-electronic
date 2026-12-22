@@ -8,6 +8,36 @@ export interface Producto {
     disponible: boolean;
 }
 
+export interface DetalleProducto extends Producto {
+    descripcion: string;
+    especificaciones: string;
+    garantia: number | null;
+    stock: number;
+    marca: string | null;
+    categoria: { id: number; nombre: string } | null;
+}
+
+export interface ItemCarrito {
+    id: number;
+    titulo: string;
+    imagen: string;
+    precioFinal: number;
+    stock: number;
+    cantidad: number;
+    subtotal: number;
+}
+
+export interface Carrito {
+    productos: ItemCarrito[];
+    cantidad: number;
+    total: number;
+}
+
+export interface Compra {
+    id: number;
+    total: number;
+}
+
 export interface Marca {
     id: number;
     nombre: string;

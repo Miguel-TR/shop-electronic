@@ -20,4 +20,5 @@ main button {
     text-transform: uppercase;
 }
 main button:hover { background: #333; }
+main button:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }

@@ -38,7 +38,8 @@ describe('catálogo', () => {
         const monitor = (await screen.findByRole('heading', { name: 'Monitor' })).closest('article')!;
         expect(within(monitor).getByText('$680.000')).toBeInTheDocument();
         expect(within(monitor).getByText('15% off')).toBeInTheDocument();
-        expect(within(monitor).getByRole('button', { name: 'Comprar Monitor' }).closest('form')).toHaveAttribute('action', '/carrito/27');
+        expect(within(monitor).getByRole('button', { name: 'Comprar Monitor' })).toBeEnabled();
+        expect(within(monitor).getByRole('link', { name: 'Monitor' })).toHaveAttribute('href', '/catalogo/producto/27');
         expect(screen.getByText('Sin stock')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Comprar Auriculares' })).not.toBeInTheDocument();
     });

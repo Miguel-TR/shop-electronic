@@ -45,7 +45,7 @@ export function Encabezado() {
                         <i className="far fa-user" aria-hidden="true" /> <span>{usuario?.nombre ?? 'Ingresá'}</span>
                     </a>
                     {!usuario?.esAdmin && (
-                        <a href="/carrito" aria-label={`Carrito, ${cantidadCarrito} productos`}>
+                        <a href="/catalogo/carrito" aria-label={`Carrito, ${cantidadCarrito} productos`}>
                             <i className="fas fa-shopping-bag" aria-hidden="true" /> <span>Carrito</span> ({cantidadCarrito})
                         </a>
                     )}

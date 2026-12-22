@@ -23,3 +23,16 @@
 | --- | --- | --- |
 | El panel tenía marcas y categorías escritas en la vista | `crear-producto.ejs` listaba SAMSUNG, LG, etc. | Ajustar: ahora se leen de la base |
 | Los dumps no incluían `product_purchase` | Una instalación nueva no podía registrar compras | Ajustar: se agregó `db/esquema.sql` |
+
+## 2026-12-22 · CI y etapa 2: detalle, carrito y compra
+
+**Hecho:** CI en GitHub Actions, pantallas React de detalle y carrito, y endpoints `/api/productos/:id`, `/api/carrito` y `/api/compras`.
+
+**Verificación:** lint y build correctos, y 104 tests aprobados (87 del servidor y 17 de componentes). El CI pasó en GitHub con el commit que lo agrega. En una copia de la base, 10 rondas de dos compras simultáneas de la última unidad dieron siempre un `201` y un `409`, y una falla a mitad de la compra no dejó registros. En Chrome se recorrió detalle, login, regreso, carrito y compra, con capturas a 390 y 1366 px.
+
+| Hallazgo | Evidencia | Veredicto |
+| --- | --- | --- |
+| Dos compras simultáneas podían vender más que el stock | `purchaseController.create` leía el stock fuera de la transacción | Ajustar: hecho con `FOR UPDATE` |
+| Un producto eliminado trababa la compra | Seguía en la sesión aunque el carrito no lo mostraba | Ajustar: se quita al leer el carrito |
+| El precio podía cambiar sin aviso antes de comprar | El total se recalculaba al confirmar | Ajustar: responde `409` y recarga |
+| Más de 255 unidades no entran en `product_purchase.amount` | La columna es `tinyint unsigned` | Ajustar: se valida el límite |

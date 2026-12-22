@@ -34,6 +34,109 @@ paths:
                   marcas: { type: array, items: { $ref: '#/components/schemas/Marca' } }
         '400': { $ref: '#/components/responses/Error' }
         '500': { $ref: '#/components/responses/Error' }
+  /api/productos/{id}:
+    get:
+      summary: Detalle de un producto
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+      responses:
+        '200':
+          description: Producto encontrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleProducto' }
+        '400': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/carrito:
+    description: Carrito de la sesión actual. Requiere haber iniciado sesión.
+    get:
+      summary: Carrito del usuario, sin los productos que ya no existen
+      responses:
+        '200': { $ref: '#/components/responses/Carrito' }
+        '401': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Suma unidades de un producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productoId, cantidad]
+              properties:
+                productoId: { type: integer, minimum: 1 }
+                cantidad: { type: integer, minimum: 1, maximum: 255 }
+      responses:
+        '200': { $ref: '#/components/responses/Carrito' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Vacía el carrito
+      responses:
+        '200': { $ref: '#/components/responses/Carrito' }
+        '401': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/carrito/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: integer, minimum: 1 } }
+    put:
+      summary: Reemplaza la cantidad de un producto
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cantidad]
+              properties:
+                cantidad: { type: integer, minimum: 1, maximum: 255 }
+      responses:
+        '200': { $ref: '#/components/responses/Carrito' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+    delete:
+      summary: Quita un producto
+      responses:
+        '200': { $ref: '#/components/responses/Carrito' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/compras:
+    post:
+      summary: Compra lo que hay en el carrito
+      description: Responde 409 si el carrito está vacío, falta stock o el total ya no es el que vio el usuario.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [total]
+              properties:
+                total: { type: integer, minimum: 0, description: Total que vio el usuario }
+      responses:
+        '201':
+          description: Compra registrada
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, total]
+                properties:
+                  id: { type: integer }
+                  total: { type: integer }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '500': { $ref: '#/components/responses/Error' }
   /api/sesion:
     get:
       summary: Usuario actual y cantidad de productos en el carrito
@@ -56,6 +159,11 @@ paths:
                   cantidadCarrito: { type: integer }
 components:
   responses:
+    Carrito:
+      description: Carrito actualizado
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Carrito' }
     Error:
       description: Pedido inválido o falla del servidor
       content:
@@ -77,6 +185,42 @@ components:
         descuento: { type: number, description: Porcentaje }
         precioFinal: { type: integer, description: Precio con el descuento aplicado y redondeado }
         disponible: { type: boolean }
+    DetalleProducto:
+      allOf:
+        - { $ref: '#/components/schemas/Producto' }
+        - type: object
+          required: [descripcion, especificaciones, garantia, stock, marca, categoria]
+          properties:
+            descripcion: { type: string }
+            especificaciones: { type: string }
+            garantia: { type: integer, nullable: true, description: Meses }
+            stock: { type: integer }
+            marca: { type: string, nullable: true }
+            categoria:
+              type: object
+              nullable: true
+              required: [id, nombre]
+              properties:
+                id: { type: integer }
+                nombre: { type: string }
+    Carrito:
+      type: object
+      required: [productos, cantidad, total]
+      properties:
+        productos: { type: array, items: { $ref: '#/components/schemas/ItemCarrito' } }
+        cantidad: { type: integer, description: Suma de unidades }
+        total: { type: integer }
+    ItemCarrito:
+      type: object
+      required: [id, titulo, imagen, precioFinal, stock, cantidad, subtotal]
+      properties:
+        id: { type: integer }
+        titulo: { type: string }
+        imagen: { type: string }
+        precioFinal: { type: integer }
+        stock: { type: integer }
+        cantidad: { type: integer }
+        subtotal: { type: integer }
     Marca:
       type: object
       required: [id, nombre, cantidad]

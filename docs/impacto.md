@@ -15,3 +15,11 @@
 - **Cambia:** el panel lee marcas y categorías de la base en lugar de tenerlas escritas en la vista.
 - **No cambia:** el nombre de la base (`shop_electronic`) ni las direcciones de la API.
 - **Pendiente:** el dashboard todavía muestra el nombre anterior.
+
+## Etapa 2: detalle, carrito y compra en React
+
+- **Se agrega:** `/catalogo/producto/:id`, `/catalogo/carrito`, sus endpoints y el CI en cada push y pull request.
+- **Cambia:** la compra en EJS usa la regla nueva y responde `409` en lugar de `400` si falta stock.
+- **Cambia:** `/login` acepta `?volver=` solo con rutas de `/catalogo/`.
+- **No cambia:** las pantallas EJS, que comparten el carrito de la sesión, ni la base de datos.
+- **Riesgo:** los carritos se pierden al reiniciar el servidor, y dos pestañas que compran a la vez pueden generar dos compras si alcanza el stock.
