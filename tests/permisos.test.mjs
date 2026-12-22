@@ -107,6 +107,8 @@ describe('rangos', () => {
 
 describe('edicion del perfil', () => {
     const carpeta = new URL('../public/img/user/', import.meta.url);
+    // cuenta.test.mjs corre en paralelo y usa la misma carpeta con otras extensiones
+    const subidos = () => readdirSync(carpeta).filter((archivo) => archivo.endsWith('.html'));
     const editar = (agente, datos = {}) => agente.put('/editUser/')
         .field({ nombre: 'Ana', apellido: 'Lopez', telefono: '3885000111', email: 'u2@prueba.com', ...datos });
 
@@ -128,10 +130,10 @@ describe('edicion del perfil', () => {
     });
 
     it('rechaza un archivo que no es imagen y no lo deja publicado', async () => {
-        const antes = readdirSync(carpeta);
+        const antes = subidos();
         const respuesta = await editar(await ingresar(2)).attach('img', Buffer.from('<script></script>'), 'x.html').expect(400);
         expect(respuesta.text).toContain('La imagen debe ser un archivo válido');
-        await vi.waitFor(() => expect(readdirSync(carpeta)).toEqual(antes));
+        await vi.waitFor(() => expect(subidos()).toEqual(antes));
     });
 });
 

@@ -22,6 +22,8 @@ const ingresar = async () => {
     await entrar(agente).expect(200);
     return agente;
 };
+// permisos.test.mjs corre en paralelo y usa la misma carpeta con otra extension
+const subidos = () => readdirSync(CARPETA).filter((archivo) => /\.(svg|png)$/.test(archivo));
 const cookie = (respuesta, nombre) => (respuesta.headers['set-cookie'] || []).find((c) => c.startsWith(`${nombre}=`));
 
 beforeAll(() => {
@@ -109,12 +111,12 @@ describe('POST /api/usuarios', () => {
     });
 
     it('rechaza archivos que no son imagen o son muy grandes, sin dejarlos guardados', async () => {
-        const antes = readdirSync(CARPETA);
-        const tipo = await registrar().attach('img', Buffer.from('<script>'), 'x.html').expect(400);
+        const antes = subidos();
+        const tipo = await registrar().attach('img', Buffer.from('<script>'), 'x.svg').expect(400);
         expect(tipo.body.campos.img).toContain('JPG');
         const peso = await registrar().attach('img', Buffer.alloc(5 * 1024 * 1024 + 1), 'x.png').expect(400);
         expect(peso.body.campos.img).toContain('5 MB');
-        await vi.waitFor(() => expect(readdirSync(CARPETA)).toEqual(antes));
+        await vi.waitFor(() => expect(subidos()).toEqual(antes));
     });
 });
 
